@@ -406,6 +406,27 @@ packages:
     description: Concurrent traceroute built on trippy that publishes routes
     version_constraint: "false"
     version_overrides:
+      - version_constraint: semver("<= 0.2.1")
+        asset: xmtr-{{.Arch}}-{{.OS}}.{{.Format}}
+        format: zip
+        replacements:
+          amd64: x86_64
+          arm64: aarch64
+          darwin: apple-darwin
+          linux: unknown-linux-musl
+          windows: pc-windows-gnu
+        checksum:
+          type: github_release
+          asset: SHA256SUMS
+          algorithm: sha256
+        overrides:
+          - goos: linux
+            format: tar.gz
+          - goos: darwin
+            format: tar.gz
+          - goos: windows
+            goarch: arm64
+            asset: xmtr-{{.Arch}}-{{.OS}}llvm.{{.Format}}
       - version_constraint: "true"
         asset: xmtr-{{.Arch}}-{{.OS}}.{{.Format}}
         format: zip
@@ -427,6 +448,8 @@ packages:
           - goos: windows
             goarch: arm64
             asset: xmtr-{{.Arch}}-{{.OS}}llvm.{{.Format}}
+        github_artifact_attestations:
+          signer_workflow: Alice39s/xmtr/.github/workflows/release.yml
   - type: github_release
     repo_owner: Aloxaf
     repo_name: silicon
@@ -1563,6 +1586,35 @@ packages:
           - darwin
           - windows
           - amd64
+      - version_constraint: semver("< 16.0.0")
+        asset: ripgrep-{{.Version}}-{{.Arch}}-{{.OS}}.{{.Format}}
+        format: tar.gz
+        windows_arm_emulation: true
+        files:
+          - name: rg
+            src: ripgrep-{{.Version}}-{{.Arch}}-{{.OS}}/rg
+        replacements:
+          amd64: x86_64
+          arm64: aarch64
+          darwin: apple-darwin
+          windows: pc-windows-msvc
+        checksum:
+          type: github_release
+          asset: "{{.Asset}}.sha256"
+          algorithm: sha256
+        overrides:
+          - goos: linux
+            goarch: amd64
+            replacements:
+              linux: unknown-linux-musl
+          - goos: linux
+            goarch: arm64
+            replacements:
+              linux: unknown-linux-gnu
+          - goos: windows
+            format: zip
+            checksum:
+              enabled: false
       - version_constraint: "true"
         asset: ripgrep-{{.Version}}-{{.Arch}}-{{.OS}}.{{.Format}}
         format: tar.gz
@@ -1592,6 +1644,8 @@ packages:
             format: zip
             checksum:
               enabled: false
+        github_artifact_attestations:
+          signer_workflow: BurntSushi/ripgrep/.github/workflows/release.yml
   - type: github_release
     repo_owner: BurntSushi
     repo_name: xsv
@@ -3211,6 +3265,23 @@ packages:
           - goos: windows
             format: zip
             asset: treemd-{{.Arch}}-{{.OS}}.exe.{{.Format}}
+      - version_constraint: semver("< 0.10.0")
+        asset: treemd-{{.Arch}}-{{.OS}}.{{.Format}}
+        format: tar.gz
+        windows_arm_emulation: true
+        files:
+          - name: treemd
+            src: "{{.AssetWithoutExt}}"
+        replacements:
+          amd64: x86_64
+          arm64: aarch64
+          darwin: apple-darwin
+          linux: unknown-linux-musl
+          windows: pc-windows-msvc
+        overrides:
+          - goos: windows
+            format: zip
+            asset: treemd-{{.Arch}}-{{.OS}}.exe.{{.Format}}
       - version_constraint: "true"
         asset: treemd-{{.Arch}}-{{.OS}}.{{.Format}}
         format: tar.gz
@@ -3228,6 +3299,8 @@ packages:
           - goos: windows
             format: zip
             asset: treemd-{{.Arch}}-{{.OS}}.exe.{{.Format}}
+        github_artifact_attestations:
+          signer_workflow: Epistates/treemd/.github/workflows/release.yml
   - type: github_release
     repo_owner: F1bonacc1
     repo_name: process-compose
@@ -5583,6 +5656,152 @@ packages:
             files:
               - name: ki
                 src: ki/bin/ki.bat
+  - type: http
+    repo_owner: Kotlin
+    repo_name: kotlin-lsp
+    description: Official Kotlin Language Server by JetBrains
+    version_prefix: kotlin-lsp/v
+    version_source: github_tag
+    files:
+      - name: kotlin-lsp
+    version_constraint: "false"
+    version_overrides:
+      - version_constraint: semver("< 261.13587.0")
+        no_asset: true
+      - version_constraint: semver("< 262.4739.0")
+        url: https://download.jetbrains.com/kotlin-lsp/{{.SemVer}}/kotlin-lsp-{{.SemVer}}-{{.OS}}-{{.Arch}}.zip
+        format: zip
+        replacements:
+          amd64: x64
+          arm64: aarch64
+          darwin: mac
+          windows: win
+        checksum:
+          type: http
+          url: https://download.jetbrains.com/kotlin-lsp/{{.SemVer}}/kotlin-lsp-{{.SemVer}}-{{.OS}}-{{.Arch}}.zip.sha256
+          algorithm: sha256
+        files:
+          - name: kotlin-lsp
+            src: kotlin-lsp.sh
+        overrides:
+          - goos: windows
+            files:
+              - name: kotlin-lsp
+                src: kotlin-lsp.cmd
+      - version_constraint: semver("< 262.8190.0")
+        url: https://download.jetbrains.com/kotlin-lsp/{{.SemVer}}/kotlin-server-{{.SemVer}}.tar.gz
+        format: tar.gz
+        append_ext: false
+        checksum:
+          type: http
+          url: https://download.jetbrains.com/kotlin-lsp/{{.SemVer}}/kotlin-server-{{.SemVer}}.tar.gz.sha256
+          algorithm: sha256
+        files:
+          - name: kotlin-lsp
+            src: kotlin-server-{{.SemVer}}/bin/intellij-server
+        overrides:
+          - goos: linux
+            goarch: arm64
+            url: https://download.jetbrains.com/kotlin-lsp/{{.SemVer}}/kotlin-server-{{.SemVer}}-aarch64.tar.gz
+            checksum:
+              type: http
+              url: https://download.jetbrains.com/kotlin-lsp/{{.SemVer}}/kotlin-server-{{.SemVer}}-aarch64.tar.gz.sha256
+              algorithm: sha256
+          - goos: darwin
+            goarch: amd64
+            url: https://download.jetbrains.com/kotlin-lsp/{{.SemVer}}/kotlin-server-{{.SemVer}}.sit
+            format: zip
+            checksum:
+              type: http
+              url: https://download.jetbrains.com/kotlin-lsp/{{.SemVer}}/kotlin-server-{{.SemVer}}.sit.sha256
+              algorithm: sha256
+          - goos: darwin
+            goarch: arm64
+            url: https://download.jetbrains.com/kotlin-lsp/{{.SemVer}}/kotlin-server-{{.SemVer}}-aarch64.sit
+            format: zip
+            checksum:
+              type: http
+              url: https://download.jetbrains.com/kotlin-lsp/{{.SemVer}}/kotlin-server-{{.SemVer}}-aarch64.sit.sha256
+              algorithm: sha256
+          - goos: windows
+            goarch: amd64
+            url: https://download.jetbrains.com/kotlin-lsp/{{.SemVer}}/kotlin-server-{{.SemVer}}.win.zip
+            format: zip
+            checksum:
+              type: http
+              url: https://download.jetbrains.com/kotlin-lsp/{{.SemVer}}/kotlin-server-{{.SemVer}}.win.zip.sha256
+              algorithm: sha256
+            files:
+              - name: kotlin-lsp
+                src: bin/intellij-server
+          - goos: windows
+            goarch: arm64
+            url: https://download.jetbrains.com/kotlin-lsp/{{.SemVer}}/kotlin-server-{{.SemVer}}-aarch64.win.zip
+            format: zip
+            checksum:
+              type: http
+              url: https://download.jetbrains.com/kotlin-lsp/{{.SemVer}}/kotlin-server-{{.SemVer}}-aarch64.win.zip.sha256
+              algorithm: sha256
+            files:
+              - name: kotlin-lsp
+                src: bin/intellij-server
+      - version_constraint: "true"
+        url: https://download.jetbrains.com/language-server/kotlin-server/{{.SemVer}}/kotlin-server-{{.SemVer}}.tar.gz
+        format: tar.gz
+        append_ext: false
+        checksum:
+          type: http
+          url: https://download.jetbrains.com/language-server/kotlin-server/{{.SemVer}}/kotlin-server-{{.SemVer}}.tar.gz.sha256
+          algorithm: sha256
+        files:
+          - name: kotlin-lsp
+            src: kotlin-server-{{.SemVer}}/bin/intellij-server
+        overrides:
+          - goos: linux
+            goarch: arm64
+            url: https://download.jetbrains.com/language-server/kotlin-server/{{.SemVer}}/kotlin-server-{{.SemVer}}-aarch64.tar.gz
+            checksum:
+              type: http
+              url: https://download.jetbrains.com/language-server/kotlin-server/{{.SemVer}}/kotlin-server-{{.SemVer}}-aarch64.tar.gz.sha256
+              algorithm: sha256
+          - goos: darwin
+            goarch: amd64
+            url: https://download.jetbrains.com/language-server/kotlin-server/{{.SemVer}}/kotlin-server-{{.SemVer}}.sit
+            format: zip
+            checksum:
+              type: http
+              url: https://download.jetbrains.com/language-server/kotlin-server/{{.SemVer}}/kotlin-server-{{.SemVer}}.sit.sha256
+              algorithm: sha256
+          - goos: darwin
+            goarch: arm64
+            url: https://download.jetbrains.com/language-server/kotlin-server/{{.SemVer}}/kotlin-server-{{.SemVer}}-aarch64.sit
+            format: zip
+            checksum:
+              type: http
+              url: https://download.jetbrains.com/language-server/kotlin-server/{{.SemVer}}/kotlin-server-{{.SemVer}}-aarch64.sit.sha256
+              algorithm: sha256
+          - goos: windows
+            goarch: amd64
+            url: https://download.jetbrains.com/language-server/kotlin-server/{{.SemVer}}/kotlin-server-{{.SemVer}}.win.zip
+            format: zip
+            checksum:
+              type: http
+              url: https://download.jetbrains.com/language-server/kotlin-server/{{.SemVer}}/kotlin-server-{{.SemVer}}.win.zip.sha256
+              algorithm: sha256
+            files:
+              - name: kotlin-lsp
+                src: bin/intellij-server
+          - goos: windows
+            goarch: arm64
+            url: https://download.jetbrains.com/language-server/kotlin-server/{{.SemVer}}/kotlin-server-{{.SemVer}}-aarch64.win.zip
+            format: zip
+            checksum:
+              type: http
+              url: https://download.jetbrains.com/language-server/kotlin-server/{{.SemVer}}/kotlin-server-{{.SemVer}}-aarch64.win.zip.sha256
+              algorithm: sha256
+            files:
+              - name: kotlin-lsp
+                src: bin/intellij-server
   - type: github_release
     repo_owner: Kotlin
     repo_name: ktfmt
@@ -5787,6 +6006,28 @@ packages:
     description: A modern, cross-platform ping with real-time diagnostics, network context, quality scoring, and multi-target monitoring
     version_constraint: "false"
     version_overrides:
+      - version_constraint: semver("<= 1.5.4")
+        asset: sping-{{.Version}}-{{.OS}}-{{.Arch}}
+        format: raw
+        windows_arm_emulation: true
+        replacements:
+          amd64: x86_64
+          darwin: macos
+        checksum:
+          type: github_release
+          asset: SHA256SUMS
+          algorithm: sha256
+        overrides:
+          - goos: linux
+            replacements:
+              arm64: aarch64
+          - goos: darwin
+            replacements:
+              amd64: amd64
+        supported_envs:
+          - linux
+          - darwin/arm64
+          - windows/amd64
       - version_constraint: semver("<= 1.5.5")
         asset: sping-{{.Version}}-{{.OS}}-{{.Arch}}
         format: raw
@@ -5809,6 +6050,8 @@ packages:
           - linux
           - darwin/arm64
           - windows/amd64
+        github_artifact_attestations:
+          signer_workflow: LambdaBytes/sping/.github/workflows/release.yml
       - version_constraint: "true"
         asset: sping-{{.Version}}-{{.OS}}-{{.Arch}}
         format: raw
@@ -5844,6 +6087,8 @@ packages:
           - linux
           - darwin/arm64
           - windows/amd64
+        github_artifact_attestations:
+          signer_workflow: LambdaBytes/sping/.github/workflows/release.yml
   - type: github_release
     repo_owner: LargeModGames
     repo_name: spotatui
@@ -5877,6 +6122,34 @@ packages:
     version_overrides:
       - version_constraint: Version == "v0.7.0-alpha.1"
         no_asset: true
+      - version_constraint: semver("<= 0.8.0-alpha.3")
+        asset: merman-cli-{{.Arch}}-{{.OS}}.{{.Format}}
+        format: tar.xz
+        files:
+          - name: merman-cli
+            src: "{{.AssetWithoutExt}}/merman-cli"
+        windows_arm_emulation: true
+        replacements:
+          amd64: x86_64
+          darwin: apple-darwin
+          linux: unknown-linux-gnu
+          windows: pc-windows-msvc
+        checksum:
+          type: github_release
+          asset: "{{.Asset}}.sha256"
+          algorithm: sha256
+        overrides:
+          - goos: darwin
+            replacements:
+              arm64: aarch64
+          - goos: windows
+            format: zip
+            files:
+              - name: merman-cli
+        supported_envs:
+          - darwin
+          - windows
+          - amd64
       - version_constraint: "true"
         asset: merman-cli-{{.Arch}}-{{.OS}}.{{.Format}}
         format: tar.xz
@@ -5905,6 +6178,8 @@ packages:
           - darwin
           - windows
           - amd64
+        github_artifact_attestations:
+          signer_workflow: Latias94/merman/.github/workflows/release.yml
   - type: github_release
     repo_owner: Lifailon
     repo_name: lazyjournal
@@ -8142,32 +8417,6 @@ packages:
           asset: spotify-tui-{{.OS}}.sha256
           algorithm: sha256
   - type: github_release
-    repo_owner: RoseSecurity
-    repo_name: Kuzco
-    description: Kuzco reviews your Terraform resources, compares them to the provider schema to detect unused parameters, and uses AI to suggest improvements
-    files:
-      - name: kuzco
-    version_constraint: "false"
-    version_overrides:
-      - version_constraint: "true"
-        asset: Kuzco_{{.OS}}_{{.Arch}}.{{.Format}}
-        files:
-          - name: kuzco
-            src: Kuzco
-        format: tar.gz
-        replacements:
-          amd64: x86_64
-          darwin: Darwin
-          linux: Linux
-          windows: Windows
-        checksum:
-          type: github_release
-          asset: Kuzco_{{trimV .Version}}_checksums.txt
-          algorithm: sha256
-        overrides:
-          - goos: windows
-            format: zip
-  - type: github_release
     repo_owner: RyuyaIshibashi
     repo_name: aws-s3-siggy
     files:
@@ -9029,6 +9278,12 @@ packages:
     overrides:
       - goos: linux
         format: tar.gz
+    version_constraint: "false"
+    version_overrides:
+      - version_constraint: semver("< 0.11.0")
+      - version_constraint: "true"
+        github_artifact_attestations:
+          signer_workflow: Songmu/ghch/.github/workflows/release-build.yaml
   - type: github_release
     repo_owner: Songmu
     repo_name: ghg
@@ -9042,6 +9297,12 @@ packages:
     overrides:
       - goos: linux
         format: tar.gz
+    version_constraint: "false"
+    version_overrides:
+      - version_constraint: semver("<= 0.3.2")
+      - version_constraint: "true"
+        github_artifact_attestations:
+          signer_workflow: Songmu/ghg/.github/workflows/release-build.yaml
   - type: github_release
     repo_owner: Songmu
     repo_name: gitsemvers
@@ -9070,6 +9331,12 @@ packages:
     overrides:
       - goos: darwin
         format: zip
+    version_constraint: "false"
+    version_overrides:
+      - version_constraint: semver("<= 1.0.1")
+      - version_constraint: "true"
+        github_artifact_attestations:
+          signer_workflow: Songmu/gocredits/.github/workflows/release-build.yaml
   - type: github_release
     repo_owner: Songmu
     repo_name: godzil
@@ -9082,6 +9349,12 @@ packages:
     files:
       - name: godzil
         src: godzil_{{.Version}}_{{.OS}}_{{.Arch}}/godzil
+    version_constraint: "false"
+    version_overrides:
+      - version_constraint: semver("< 0.23.0")
+      - version_constraint: "true"
+        github_artifact_attestations:
+          signer_workflow: Songmu/godzil/.github/workflows/release-build.yaml
   - type: github_release
     repo_owner: Songmu
     repo_name: gotesplit
@@ -9110,6 +9383,12 @@ packages:
     overrides:
       - goos: linux
         format: tar.gz
+    version_constraint: "false"
+    version_overrides:
+      - version_constraint: semver("< 0.12.0")
+      - version_constraint: "true"
+        github_artifact_attestations:
+          signer_workflow: Songmu/goxz/.github/workflows/release-build.yaml
   - type: github_release
     repo_owner: Songmu
     repo_name: horenso
@@ -9126,6 +9405,12 @@ packages:
     overrides:
       - goos: linux
         format: tar.gz
+    version_constraint: "false"
+    version_overrides:
+      - version_constraint: semver("< 0.11.0")
+      - version_constraint: "true"
+        github_artifact_attestations:
+          signer_workflow: Songmu/horenso/.github/workflows/release-build.yaml
   - type: github_release
     repo_owner: Songmu
     repo_name: laminate
@@ -9252,6 +9537,22 @@ packages:
     version_overrides:
       - version_constraint: semver("<= 0.0.1")
         no_asset: true
+      - version_constraint: semver("<= 0.0.7")
+        asset: r2sync_{{.Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
+        format: zip
+        checksum:
+          type: github_release
+          asset: SHA256SUMS
+          algorithm: sha256
+        overrides:
+          - goos: linux
+            format: tar.gz
+        supported_envs:
+          - linux
+          - darwin
+        files:
+          - name: r2sync
+            src: r2sync_{{.Version}}_{{.OS}}_{{.Arch}}/r2sync
       - version_constraint: "true"
         asset: r2sync_{{.Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
         format: zip
@@ -9268,6 +9569,8 @@ packages:
         files:
           - name: r2sync
             src: r2sync_{{.Version}}_{{.OS}}_{{.Arch}}/r2sync
+        github_artifact_attestations:
+          signer_workflow: Songmu/r2sync/.github/workflows/release-build.yaml
   - type: github_release
     repo_owner: Songmu
     repo_name: tagpr
@@ -9287,6 +9590,12 @@ packages:
       type: github_release
       asset: SHA256SUMS
       algorithm: sha256
+    version_constraint: "false"
+    version_overrides:
+      - version_constraint: semver("<= 1.20.3")
+      - version_constraint: "true"
+        github_artifact_attestations:
+          signer_workflow: Songmu/tagpr/.github/workflows/release-build.yaml
   - type: github_release
     repo_owner: Songmu
     repo_name: timeout
@@ -11384,7 +11693,7 @@ packages:
           type: github_release
           asset: checksums.txt
           algorithm: sha256
-      - version_constraint: "true"
+      - version_constraint: semver("<= 0.3.1020")
         asset: templ_{{.OS}}_{{.Arch}}.{{.Format}}
         format: tar.gz
         replacements:
@@ -11400,6 +11709,25 @@ packages:
             opts:
               - --signature
               - https://github.com/a-h/templ/releases/download/{{.Version}}/checksums.txt.sig
+              - --key
+              - https://raw.githubusercontent.com/a-h/templ/refs/tags/{{.Version}}/cosign.pub
+      - version_constraint: "true"
+        asset: templ_{{.OS}}_{{.Arch}}.{{.Format}}
+        format: tar.gz
+        replacements:
+          amd64: x86_64
+          darwin: Darwin
+          linux: Linux
+          windows: Windows
+        checksum:
+          type: github_release
+          asset: checksums.txt
+          algorithm: sha256
+          cosign:
+            bundle:
+              type: github_release
+              asset: checksums.txt.sigstore.json
+            opts:
               - --key
               - https://raw.githubusercontent.com/a-h/templ/refs/tags/{{.Version}}/cosign.pub
   - type: github_release
@@ -11615,6 +11943,40 @@ packages:
     version_overrides:
       - version_constraint: semver("< 0.1.3")
         error_message: Please update to v0.1.3 or later
+      - version_constraint: semver("< 0.2.0")
+        asset: stagelint-{{trimV .Version}}-{{.Arch}}-{{.OS}}.{{.Format}}
+        format: tar.gz
+        replacements:
+          amd64: x86_64
+          arm64: aarch64
+          darwin: apple-darwin
+          linux: unknown-linux-musl
+          windows: pc-windows-gnu
+        checksum:
+          type: github_release
+          asset: checksums.txt
+          algorithm: sha256
+          cosign:
+            opts:
+              - --certificate-identity-regexp
+              - "^https://github\\.com/abemedia/stagelint/\\.github/workflows/.+\\.ya?ml@refs/tags/\\Q{{.Version}}\\E$"
+              - --certificate-oidc-issuer
+              - https://token.actions.githubusercontent.com
+              - --certificate-github-workflow-repository
+              - abemedia/stagelint
+              - --certificate-github-workflow-ref
+              - refs/tags/{{.Version}}
+            bundle:
+              type: github_release
+              asset: checksums.txt.sigstore.json
+        overrides:
+          - goos: windows
+            goarch: amd64
+            format: zip
+          - goos: windows
+            goarch: arm64
+            format: zip
+            asset: stagelint-{{trimV .Version}}-{{.Arch}}-{{.OS}}llvm.{{.Format}}
       - version_constraint: "true"
         asset: stagelint-{{trimV .Version}}-{{.Arch}}-{{.OS}}.{{.Format}}
         format: tar.gz
@@ -11649,6 +12011,8 @@ packages:
             goarch: arm64
             format: zip
             asset: stagelint-{{trimV .Version}}-{{.Arch}}-{{.OS}}llvm.{{.Format}}
+        github_artifact_attestations:
+          signer_workflow: abemedia/stagelint/.github/workflows/publish.yml
   - type: github_release
     repo_owner: abhimanyu003
     repo_name: sttr
@@ -12433,6 +12797,901 @@ packages:
           asset: "{{.Asset}}.sha"
           algorithm: sha256
   - type: github_release
+    repo_owner: adoptium
+    repo_name: temurin17-binaries
+    description: Eclipse Temurin JDK 17
+    search_words:
+      - jdk
+      - openjdk
+    version_filter: Version matches "^jdk-17\\.[\\d.]+\\+\\d+$"
+    version_prefix: jdk-
+    asset: OpenJDK17U-jdk_{{.Arch}}_{{.OS}}_hotspot_{{.SemVer | replace "+" "_"}}.{{.Format}}
+    format: tar.gz
+    # Temurin doesn't publish Windows ARM64 builds of JDK 17, so use the x64 build.
+    windows_arm_emulation: true
+    replacements:
+      amd64: x64
+      arm64: aarch64
+      darwin: mac
+    checksum:
+      type: github_release
+      asset: "{{.Asset}}.sha256.txt"
+      algorithm: sha256
+    files:
+      - name: jar
+        src: "{{.Version}}/bin/{{.FileName}}"
+      - name: jarsigner
+        src: "{{.Version}}/bin/{{.FileName}}"
+      - name: java
+        src: "{{.Version}}/bin/{{.FileName}}"
+      - name: javac
+        src: "{{.Version}}/bin/{{.FileName}}"
+      - name: javadoc
+        src: "{{.Version}}/bin/{{.FileName}}"
+      - name: javap
+        src: "{{.Version}}/bin/{{.FileName}}"
+      - name: jcmd
+        src: "{{.Version}}/bin/{{.FileName}}"
+      - name: jconsole
+        src: "{{.Version}}/bin/{{.FileName}}"
+      - name: jdb
+        src: "{{.Version}}/bin/{{.FileName}}"
+      - name: jdeprscan
+        src: "{{.Version}}/bin/{{.FileName}}"
+      - name: jdeps
+        src: "{{.Version}}/bin/{{.FileName}}"
+      - name: jfr
+        src: "{{.Version}}/bin/{{.FileName}}"
+      - name: jhsdb
+        src: "{{.Version}}/bin/{{.FileName}}"
+      - name: jimage
+        src: "{{.Version}}/bin/{{.FileName}}"
+      - name: jinfo
+        src: "{{.Version}}/bin/{{.FileName}}"
+      - name: jlink
+        src: "{{.Version}}/bin/{{.FileName}}"
+      - name: jmap
+        src: "{{.Version}}/bin/{{.FileName}}"
+      - name: jmod
+        src: "{{.Version}}/bin/{{.FileName}}"
+      - name: jpackage
+        src: "{{.Version}}/bin/{{.FileName}}"
+      - name: jps
+        src: "{{.Version}}/bin/{{.FileName}}"
+      - name: jrunscript
+        src: "{{.Version}}/bin/{{.FileName}}"
+      - name: jshell
+        src: "{{.Version}}/bin/{{.FileName}}"
+      - name: jstack
+        src: "{{.Version}}/bin/{{.FileName}}"
+      - name: jstat
+        src: "{{.Version}}/bin/{{.FileName}}"
+      - name: jstatd
+        src: "{{.Version}}/bin/{{.FileName}}"
+      - name: keytool
+        src: "{{.Version}}/bin/{{.FileName}}"
+      - name: rmiregistry
+        src: "{{.Version}}/bin/{{.FileName}}"
+      - name: serialver
+        src: "{{.Version}}/bin/{{.FileName}}"
+    overrides:
+      - goos: linux
+        variants:
+          - key: libc
+            value: glibc
+      # JDK 17 has no Alpine build for aarch64. On musl arm64, aqua installs the glibc build,
+      # which needs /lib/ld-linux-aarch64.so.1 and doesn't run on a standard Alpine system.
+      - goos: linux
+        goarch: amd64
+        variants:
+          - key: libc
+            value: musl
+        replacements:
+          linux: alpine-linux
+        # Alpine builds are headless, so jconsole can't run on them.
+        files:
+          - name: jar
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jarsigner
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: java
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: javac
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: javadoc
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: javap
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jcmd
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jdb
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jdeprscan
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jdeps
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jfr
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jhsdb
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jimage
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jinfo
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jlink
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jmap
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jmod
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jpackage
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jps
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jrunscript
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jshell
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jstack
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jstat
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jstatd
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: keytool
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: rmiregistry
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: serialver
+            src: "{{.Version}}/bin/{{.FileName}}"
+      - goos: darwin
+        files:
+          - name: jar
+            src: "{{.Version}}/Contents/Home/bin/{{.FileName}}"
+          - name: jarsigner
+            src: "{{.Version}}/Contents/Home/bin/{{.FileName}}"
+          - name: java
+            src: "{{.Version}}/Contents/Home/bin/{{.FileName}}"
+          - name: javac
+            src: "{{.Version}}/Contents/Home/bin/{{.FileName}}"
+          - name: javadoc
+            src: "{{.Version}}/Contents/Home/bin/{{.FileName}}"
+          - name: javap
+            src: "{{.Version}}/Contents/Home/bin/{{.FileName}}"
+          - name: jcmd
+            src: "{{.Version}}/Contents/Home/bin/{{.FileName}}"
+          - name: jconsole
+            src: "{{.Version}}/Contents/Home/bin/{{.FileName}}"
+          - name: jdb
+            src: "{{.Version}}/Contents/Home/bin/{{.FileName}}"
+          - name: jdeprscan
+            src: "{{.Version}}/Contents/Home/bin/{{.FileName}}"
+          - name: jdeps
+            src: "{{.Version}}/Contents/Home/bin/{{.FileName}}"
+          - name: jfr
+            src: "{{.Version}}/Contents/Home/bin/{{.FileName}}"
+          - name: jhsdb
+            src: "{{.Version}}/Contents/Home/bin/{{.FileName}}"
+          - name: jimage
+            src: "{{.Version}}/Contents/Home/bin/{{.FileName}}"
+          - name: jinfo
+            src: "{{.Version}}/Contents/Home/bin/{{.FileName}}"
+          - name: jlink
+            src: "{{.Version}}/Contents/Home/bin/{{.FileName}}"
+          - name: jmap
+            src: "{{.Version}}/Contents/Home/bin/{{.FileName}}"
+          - name: jmod
+            src: "{{.Version}}/Contents/Home/bin/{{.FileName}}"
+          - name: jpackage
+            src: "{{.Version}}/Contents/Home/bin/{{.FileName}}"
+          - name: jps
+            src: "{{.Version}}/Contents/Home/bin/{{.FileName}}"
+          - name: jrunscript
+            src: "{{.Version}}/Contents/Home/bin/{{.FileName}}"
+          - name: jshell
+            src: "{{.Version}}/Contents/Home/bin/{{.FileName}}"
+          - name: jstack
+            src: "{{.Version}}/Contents/Home/bin/{{.FileName}}"
+          - name: jstat
+            src: "{{.Version}}/Contents/Home/bin/{{.FileName}}"
+          - name: jstatd
+            src: "{{.Version}}/Contents/Home/bin/{{.FileName}}"
+          - name: keytool
+            src: "{{.Version}}/Contents/Home/bin/{{.FileName}}"
+          - name: rmiregistry
+            src: "{{.Version}}/Contents/Home/bin/{{.FileName}}"
+          - name: serialver
+            src: "{{.Version}}/Contents/Home/bin/{{.FileName}}"
+      - goos: windows
+        format: zip
+        files:
+          - name: jabswitch
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jaccessinspector
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jaccesswalker
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jar
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jarsigner
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: java
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: javac
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: javadoc
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: javap
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: javaw
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jcmd
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jconsole
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jdb
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jdeprscan
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jdeps
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jfr
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jhsdb
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jimage
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jinfo
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jlink
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jmap
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jmod
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jpackage
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jps
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jrunscript
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jshell
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jstack
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jstat
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jstatd
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: keytool
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: kinit
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: klist
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: ktab
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: rmiregistry
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: serialver
+            src: "{{.Version}}/bin/{{.FileName}}"
+    version_constraint: "false"
+    version_overrides:
+      - version_constraint: Version == "jdk-17+35"
+        asset: OpenJDK17-jdk_{{.Arch}}_{{.OS}}_hotspot_{{.SemVer | replace "+" "_"}}.{{.Format}}
+      # The aarch64 Linux archive of 17.0.2+8 has no .sha256.txt file, so read the checksum from the metadata file of each archive.
+      - version_constraint: Version == "jdk-17.0.2+8"
+        checksum:
+          type: github_release
+          asset: "{{.Asset}}.json"
+          algorithm: sha256
+          file_format: regexp
+          pattern:
+            checksum: '"sha256": "([0-9a-f]{64})"'
+      # The Windows x64 build of 17.0.9+9 was published as jdk-17.0.9+9.1.
+      - version_constraint: Version == "jdk-17.0.9+9"
+        supported_envs:
+          - darwin
+          - linux
+      # The respin keeps the asset names and the directory of 17.0.9+9.
+      - version_constraint: Version == "jdk-17.0.9+9.1"
+        asset: OpenJDK17U-jdk_{{.Arch}}_{{.OS}}_hotspot_17.0.9_9.{{.Format}}
+        supported_envs:
+          - windows
+        overrides:
+          - goos: windows
+            format: zip
+            files:
+              - name: jabswitch
+                src: jdk-17.0.9+9/bin/{{.FileName}}
+              - name: jaccessinspector
+                src: jdk-17.0.9+9/bin/{{.FileName}}
+              - name: jaccesswalker
+                src: jdk-17.0.9+9/bin/{{.FileName}}
+              - name: jar
+                src: jdk-17.0.9+9/bin/{{.FileName}}
+              - name: jarsigner
+                src: jdk-17.0.9+9/bin/{{.FileName}}
+              - name: java
+                src: jdk-17.0.9+9/bin/{{.FileName}}
+              - name: javac
+                src: jdk-17.0.9+9/bin/{{.FileName}}
+              - name: javadoc
+                src: jdk-17.0.9+9/bin/{{.FileName}}
+              - name: javap
+                src: jdk-17.0.9+9/bin/{{.FileName}}
+              - name: javaw
+                src: jdk-17.0.9+9/bin/{{.FileName}}
+              - name: jcmd
+                src: jdk-17.0.9+9/bin/{{.FileName}}
+              - name: jconsole
+                src: jdk-17.0.9+9/bin/{{.FileName}}
+              - name: jdb
+                src: jdk-17.0.9+9/bin/{{.FileName}}
+              - name: jdeprscan
+                src: jdk-17.0.9+9/bin/{{.FileName}}
+              - name: jdeps
+                src: jdk-17.0.9+9/bin/{{.FileName}}
+              - name: jfr
+                src: jdk-17.0.9+9/bin/{{.FileName}}
+              - name: jhsdb
+                src: jdk-17.0.9+9/bin/{{.FileName}}
+              - name: jimage
+                src: jdk-17.0.9+9/bin/{{.FileName}}
+              - name: jinfo
+                src: jdk-17.0.9+9/bin/{{.FileName}}
+              - name: jlink
+                src: jdk-17.0.9+9/bin/{{.FileName}}
+              - name: jmap
+                src: jdk-17.0.9+9/bin/{{.FileName}}
+              - name: jmod
+                src: jdk-17.0.9+9/bin/{{.FileName}}
+              - name: jpackage
+                src: jdk-17.0.9+9/bin/{{.FileName}}
+              - name: jps
+                src: jdk-17.0.9+9/bin/{{.FileName}}
+              - name: jrunscript
+                src: jdk-17.0.9+9/bin/{{.FileName}}
+              - name: jshell
+                src: jdk-17.0.9+9/bin/{{.FileName}}
+              - name: jstack
+                src: jdk-17.0.9+9/bin/{{.FileName}}
+              - name: jstat
+                src: jdk-17.0.9+9/bin/{{.FileName}}
+              - name: jstatd
+                src: jdk-17.0.9+9/bin/{{.FileName}}
+              - name: keytool
+                src: jdk-17.0.9+9/bin/{{.FileName}}
+              - name: kinit
+                src: jdk-17.0.9+9/bin/{{.FileName}}
+              - name: klist
+                src: jdk-17.0.9+9/bin/{{.FileName}}
+              - name: ktab
+                src: jdk-17.0.9+9/bin/{{.FileName}}
+              - name: rmiregistry
+                src: jdk-17.0.9+9/bin/{{.FileName}}
+              - name: serialver
+                src: jdk-17.0.9+9/bin/{{.FileName}}
+      - version_constraint: "true"
+  - type: github_release
+    repo_owner: adoptium
+    repo_name: temurin21-binaries
+    description: Eclipse Temurin JDK 21
+    search_words:
+      - jdk
+      - openjdk
+    version_filter: Version matches "^jdk-21\\.[\\d.]+\\+\\d+$"
+    version_prefix: jdk-
+    asset: OpenJDK21U-jdk_{{.Arch}}_{{.OS}}_hotspot_{{.SemVer | replace "+" "_"}}.{{.Format}}
+    format: tar.gz
+    # Windows ARM64 builds are published days or weeks after each release, so always use the x64 build.
+    windows_arm_emulation: true
+    replacements:
+      amd64: x64
+      arm64: aarch64
+      darwin: mac
+    checksum:
+      type: github_release
+      asset: "{{.Asset}}.sha256.txt"
+      algorithm: sha256
+    files:
+      - name: jar
+        src: "{{.Version}}/bin/{{.FileName}}"
+      - name: jarsigner
+        src: "{{.Version}}/bin/{{.FileName}}"
+      - name: java
+        src: "{{.Version}}/bin/{{.FileName}}"
+      - name: javac
+        src: "{{.Version}}/bin/{{.FileName}}"
+      - name: javadoc
+        src: "{{.Version}}/bin/{{.FileName}}"
+      - name: javap
+        src: "{{.Version}}/bin/{{.FileName}}"
+      - name: jcmd
+        src: "{{.Version}}/bin/{{.FileName}}"
+      - name: jconsole
+        src: "{{.Version}}/bin/{{.FileName}}"
+      - name: jdb
+        src: "{{.Version}}/bin/{{.FileName}}"
+      - name: jdeprscan
+        src: "{{.Version}}/bin/{{.FileName}}"
+      - name: jdeps
+        src: "{{.Version}}/bin/{{.FileName}}"
+      - name: jfr
+        src: "{{.Version}}/bin/{{.FileName}}"
+      - name: jhsdb
+        src: "{{.Version}}/bin/{{.FileName}}"
+      - name: jimage
+        src: "{{.Version}}/bin/{{.FileName}}"
+      - name: jinfo
+        src: "{{.Version}}/bin/{{.FileName}}"
+      - name: jlink
+        src: "{{.Version}}/bin/{{.FileName}}"
+      - name: jmap
+        src: "{{.Version}}/bin/{{.FileName}}"
+      - name: jmod
+        src: "{{.Version}}/bin/{{.FileName}}"
+      - name: jpackage
+        src: "{{.Version}}/bin/{{.FileName}}"
+      - name: jps
+        src: "{{.Version}}/bin/{{.FileName}}"
+      - name: jrunscript
+        src: "{{.Version}}/bin/{{.FileName}}"
+      - name: jshell
+        src: "{{.Version}}/bin/{{.FileName}}"
+      - name: jstack
+        src: "{{.Version}}/bin/{{.FileName}}"
+      - name: jstat
+        src: "{{.Version}}/bin/{{.FileName}}"
+      - name: jstatd
+        src: "{{.Version}}/bin/{{.FileName}}"
+      - name: jwebserver
+        src: "{{.Version}}/bin/{{.FileName}}"
+      - name: keytool
+        src: "{{.Version}}/bin/{{.FileName}}"
+      - name: rmiregistry
+        src: "{{.Version}}/bin/{{.FileName}}"
+      - name: serialver
+        src: "{{.Version}}/bin/{{.FileName}}"
+    overrides:
+      - goos: linux
+        variants:
+          - key: libc
+            value: glibc
+      - goos: linux
+        variants:
+          - key: libc
+            value: musl
+        replacements:
+          linux: alpine-linux
+      - goos: darwin
+        files:
+          - name: jar
+            src: "{{.Version}}/Contents/Home/bin/{{.FileName}}"
+          - name: jarsigner
+            src: "{{.Version}}/Contents/Home/bin/{{.FileName}}"
+          - name: java
+            src: "{{.Version}}/Contents/Home/bin/{{.FileName}}"
+          - name: javac
+            src: "{{.Version}}/Contents/Home/bin/{{.FileName}}"
+          - name: javadoc
+            src: "{{.Version}}/Contents/Home/bin/{{.FileName}}"
+          - name: javap
+            src: "{{.Version}}/Contents/Home/bin/{{.FileName}}"
+          - name: jcmd
+            src: "{{.Version}}/Contents/Home/bin/{{.FileName}}"
+          - name: jconsole
+            src: "{{.Version}}/Contents/Home/bin/{{.FileName}}"
+          - name: jdb
+            src: "{{.Version}}/Contents/Home/bin/{{.FileName}}"
+          - name: jdeprscan
+            src: "{{.Version}}/Contents/Home/bin/{{.FileName}}"
+          - name: jdeps
+            src: "{{.Version}}/Contents/Home/bin/{{.FileName}}"
+          - name: jfr
+            src: "{{.Version}}/Contents/Home/bin/{{.FileName}}"
+          - name: jhsdb
+            src: "{{.Version}}/Contents/Home/bin/{{.FileName}}"
+          - name: jimage
+            src: "{{.Version}}/Contents/Home/bin/{{.FileName}}"
+          - name: jinfo
+            src: "{{.Version}}/Contents/Home/bin/{{.FileName}}"
+          - name: jlink
+            src: "{{.Version}}/Contents/Home/bin/{{.FileName}}"
+          - name: jmap
+            src: "{{.Version}}/Contents/Home/bin/{{.FileName}}"
+          - name: jmod
+            src: "{{.Version}}/Contents/Home/bin/{{.FileName}}"
+          - name: jpackage
+            src: "{{.Version}}/Contents/Home/bin/{{.FileName}}"
+          - name: jps
+            src: "{{.Version}}/Contents/Home/bin/{{.FileName}}"
+          - name: jrunscript
+            src: "{{.Version}}/Contents/Home/bin/{{.FileName}}"
+          - name: jshell
+            src: "{{.Version}}/Contents/Home/bin/{{.FileName}}"
+          - name: jstack
+            src: "{{.Version}}/Contents/Home/bin/{{.FileName}}"
+          - name: jstat
+            src: "{{.Version}}/Contents/Home/bin/{{.FileName}}"
+          - name: jstatd
+            src: "{{.Version}}/Contents/Home/bin/{{.FileName}}"
+          - name: jwebserver
+            src: "{{.Version}}/Contents/Home/bin/{{.FileName}}"
+          - name: keytool
+            src: "{{.Version}}/Contents/Home/bin/{{.FileName}}"
+          - name: rmiregistry
+            src: "{{.Version}}/Contents/Home/bin/{{.FileName}}"
+          - name: serialver
+            src: "{{.Version}}/Contents/Home/bin/{{.FileName}}"
+      - goos: windows
+        format: zip
+        files:
+          - name: jabswitch
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jaccessinspector
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jaccesswalker
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jar
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jarsigner
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: java
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: javac
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: javadoc
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: javap
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: javaw
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jcmd
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jconsole
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jdb
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jdeprscan
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jdeps
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jfr
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jhsdb
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jimage
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jinfo
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jlink
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jmap
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jmod
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jpackage
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jps
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jrunscript
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jshell
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jstack
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jstat
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jstatd
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jwebserver
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: keytool
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: kinit
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: klist
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: ktab
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: rmiregistry
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: serialver
+            src: "{{.Version}}/bin/{{.FileName}}"
+  - type: github_release
+    repo_owner: adoptium
+    repo_name: temurin25-binaries
+    description: Eclipse Temurin JDK 25
+    search_words:
+      - jdk
+      - openjdk
+    version_filter: Version matches "^jdk-25\\.[\\d.]+\\+\\d+$"
+    version_prefix: jdk-
+    asset: OpenJDK25U-jdk_{{.Arch}}_{{.OS}}_hotspot_{{.SemVer | replace "+" "_"}}.{{.Format}}
+    format: tar.gz
+    # Temurin doesn't publish Windows ARM64 builds of JDK 25, so use the x64 build.
+    windows_arm_emulation: true
+    replacements:
+      amd64: x64
+      arm64: aarch64
+      darwin: mac
+    checksum:
+      type: github_release
+      asset: "{{.Asset}}.sha256.txt"
+      algorithm: sha256
+    files:
+      - name: jar
+        src: "{{.Version}}/bin/{{.FileName}}"
+      - name: jarsigner
+        src: "{{.Version}}/bin/{{.FileName}}"
+      - name: java
+        src: "{{.Version}}/bin/{{.FileName}}"
+      - name: javac
+        src: "{{.Version}}/bin/{{.FileName}}"
+      - name: javadoc
+        src: "{{.Version}}/bin/{{.FileName}}"
+      - name: javap
+        src: "{{.Version}}/bin/{{.FileName}}"
+      - name: jcmd
+        src: "{{.Version}}/bin/{{.FileName}}"
+      - name: jconsole
+        src: "{{.Version}}/bin/{{.FileName}}"
+      - name: jdb
+        src: "{{.Version}}/bin/{{.FileName}}"
+      - name: jdeprscan
+        src: "{{.Version}}/bin/{{.FileName}}"
+      - name: jdeps
+        src: "{{.Version}}/bin/{{.FileName}}"
+      - name: jfr
+        src: "{{.Version}}/bin/{{.FileName}}"
+      - name: jhsdb
+        src: "{{.Version}}/bin/{{.FileName}}"
+      - name: jimage
+        src: "{{.Version}}/bin/{{.FileName}}"
+      - name: jinfo
+        src: "{{.Version}}/bin/{{.FileName}}"
+      - name: jlink
+        src: "{{.Version}}/bin/{{.FileName}}"
+      - name: jmap
+        src: "{{.Version}}/bin/{{.FileName}}"
+      - name: jmod
+        src: "{{.Version}}/bin/{{.FileName}}"
+      - name: jnativescan
+        src: "{{.Version}}/bin/{{.FileName}}"
+      - name: jpackage
+        src: "{{.Version}}/bin/{{.FileName}}"
+      - name: jps
+        src: "{{.Version}}/bin/{{.FileName}}"
+      - name: jrunscript
+        src: "{{.Version}}/bin/{{.FileName}}"
+      - name: jshell
+        src: "{{.Version}}/bin/{{.FileName}}"
+      - name: jstack
+        src: "{{.Version}}/bin/{{.FileName}}"
+      - name: jstat
+        src: "{{.Version}}/bin/{{.FileName}}"
+      - name: jstatd
+        src: "{{.Version}}/bin/{{.FileName}}"
+      - name: jwebserver
+        src: "{{.Version}}/bin/{{.FileName}}"
+      - name: keytool
+        src: "{{.Version}}/bin/{{.FileName}}"
+      - name: rmiregistry
+        src: "{{.Version}}/bin/{{.FileName}}"
+      - name: serialver
+        src: "{{.Version}}/bin/{{.FileName}}"
+    overrides:
+      - goos: linux
+        variants:
+          - key: libc
+            value: glibc
+      - goos: linux
+        variants:
+          - key: libc
+            value: musl
+        replacements:
+          linux: alpine-linux
+        # Alpine builds are headless, and headless JDKs don't ship jconsole since 25.0.5 (JDK-8385817).
+        files:
+          - name: jar
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jarsigner
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: java
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: javac
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: javadoc
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: javap
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jcmd
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jdb
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jdeprscan
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jdeps
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jfr
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jhsdb
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jimage
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jinfo
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jlink
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jmap
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jmod
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jnativescan
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jpackage
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jps
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jrunscript
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jshell
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jstack
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jstat
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jstatd
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jwebserver
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: keytool
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: rmiregistry
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: serialver
+            src: "{{.Version}}/bin/{{.FileName}}"
+      - goos: darwin
+        files:
+          - name: jar
+            src: "{{.Version}}/Contents/Home/bin/{{.FileName}}"
+          - name: jarsigner
+            src: "{{.Version}}/Contents/Home/bin/{{.FileName}}"
+          - name: java
+            src: "{{.Version}}/Contents/Home/bin/{{.FileName}}"
+          - name: javac
+            src: "{{.Version}}/Contents/Home/bin/{{.FileName}}"
+          - name: javadoc
+            src: "{{.Version}}/Contents/Home/bin/{{.FileName}}"
+          - name: javap
+            src: "{{.Version}}/Contents/Home/bin/{{.FileName}}"
+          - name: jcmd
+            src: "{{.Version}}/Contents/Home/bin/{{.FileName}}"
+          - name: jconsole
+            src: "{{.Version}}/Contents/Home/bin/{{.FileName}}"
+          - name: jdb
+            src: "{{.Version}}/Contents/Home/bin/{{.FileName}}"
+          - name: jdeprscan
+            src: "{{.Version}}/Contents/Home/bin/{{.FileName}}"
+          - name: jdeps
+            src: "{{.Version}}/Contents/Home/bin/{{.FileName}}"
+          - name: jfr
+            src: "{{.Version}}/Contents/Home/bin/{{.FileName}}"
+          - name: jhsdb
+            src: "{{.Version}}/Contents/Home/bin/{{.FileName}}"
+          - name: jimage
+            src: "{{.Version}}/Contents/Home/bin/{{.FileName}}"
+          - name: jinfo
+            src: "{{.Version}}/Contents/Home/bin/{{.FileName}}"
+          - name: jlink
+            src: "{{.Version}}/Contents/Home/bin/{{.FileName}}"
+          - name: jmap
+            src: "{{.Version}}/Contents/Home/bin/{{.FileName}}"
+          - name: jmod
+            src: "{{.Version}}/Contents/Home/bin/{{.FileName}}"
+          - name: jnativescan
+            src: "{{.Version}}/Contents/Home/bin/{{.FileName}}"
+          - name: jpackage
+            src: "{{.Version}}/Contents/Home/bin/{{.FileName}}"
+          - name: jps
+            src: "{{.Version}}/Contents/Home/bin/{{.FileName}}"
+          - name: jrunscript
+            src: "{{.Version}}/Contents/Home/bin/{{.FileName}}"
+          - name: jshell
+            src: "{{.Version}}/Contents/Home/bin/{{.FileName}}"
+          - name: jstack
+            src: "{{.Version}}/Contents/Home/bin/{{.FileName}}"
+          - name: jstat
+            src: "{{.Version}}/Contents/Home/bin/{{.FileName}}"
+          - name: jstatd
+            src: "{{.Version}}/Contents/Home/bin/{{.FileName}}"
+          - name: jwebserver
+            src: "{{.Version}}/Contents/Home/bin/{{.FileName}}"
+          - name: keytool
+            src: "{{.Version}}/Contents/Home/bin/{{.FileName}}"
+          - name: rmiregistry
+            src: "{{.Version}}/Contents/Home/bin/{{.FileName}}"
+          - name: serialver
+            src: "{{.Version}}/Contents/Home/bin/{{.FileName}}"
+      - goos: windows
+        format: zip
+        files:
+          - name: jabswitch
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jaccessinspector
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jaccesswalker
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jar
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jarsigner
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: java
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: javac
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: javadoc
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: javap
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: javaw
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jcmd
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jconsole
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jdb
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jdeprscan
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jdeps
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jfr
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jhsdb
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jimage
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jinfo
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jlink
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jmap
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jmod
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jnativescan
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jpackage
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jps
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jrunscript
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jshell
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jstack
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jstat
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jstatd
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: jwebserver
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: keytool
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: kinit
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: klist
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: ktab
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: rmiregistry
+            src: "{{.Version}}/bin/{{.FileName}}"
+          - name: serialver
+            src: "{{.Version}}/bin/{{.FileName}}"
+  - type: github_release
     repo_owner: aduros
     repo_name: wasm4
     description: Build retro games using WebAssembly for a fantasy console
@@ -12809,6 +14068,58 @@ packages:
           type: github_release
           asset: diffsitter-{{.Arch}}-{{.OS}}.sha256
           algorithm: sha256
+  - type: github_release
+    repo_owner: agavra
+    repo_name: tuicr
+    description: a code review TUI with vim keybindings
+    version_constraint: "false"
+    version_overrides:
+      - version_constraint: semver("<= 0.7.2")
+        asset: tuicr-{{trimV .Version}}-{{.Arch}}-{{.OS}}.{{.Format}}
+        format: tar.gz
+        windows_arm_emulation: true
+        replacements:
+          amd64: x86_64
+          arm64: aarch64
+          darwin: apple-darwin
+          linux: unknown-linux-gnu
+          windows: pc-windows-msvc
+        overrides:
+          - goos: darwin
+            replacements:
+              amd64: amd64
+          - goos: windows
+            format: zip
+        supported_envs:
+          - linux
+          - darwin/arm64
+          - windows/amd64
+      - version_constraint: semver("<= 0.21.0")
+        asset: tuicr-{{trimV .Version}}-{{.Arch}}-{{.OS}}.{{.Format}}
+        format: tar.gz
+        windows_arm_emulation: true
+        replacements:
+          amd64: x86_64
+          arm64: aarch64
+          darwin: apple-darwin
+          linux: unknown-linux-gnu
+          windows: pc-windows-msvc
+        overrides:
+          - goos: windows
+            format: zip
+      - version_constraint: "true"
+        asset: tuicr-{{trimV .Version}}-{{.Arch}}-{{.OS}}.{{.Format}}
+        format: tar.gz
+        windows_arm_emulation: true
+        replacements:
+          amd64: x86_64
+          arm64: aarch64
+          darwin: apple-darwin
+          linux: unknown-linux-musl
+          windows: pc-windows-msvc
+        overrides:
+          - goos: windows
+            format: zip
   - name: agentgateway/agentgateway/agctl
     type: github_release
     repo_owner: agentgateway
@@ -14189,7 +15500,7 @@ packages:
         overrides:
           - goos: windows
             format: zip
-      - version_constraint: "true"
+      - version_constraint: semver("<0.120.0")
         asset: grype_{{trimV .Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
         format: tar.gz
         windows_arm_emulation: true
@@ -14207,6 +15518,28 @@ packages:
               - https://token.actions.githubusercontent.com
               - --signature
               - https://github.com/anchore/grype/releases/download/{{.Version}}/grype_{{trimV .Version}}_checksums.txt.sig
+              - --certificate-github-workflow-repository
+              - anchore/grype
+        overrides:
+          - goos: windows
+            format: zip
+      - version_constraint: "true"
+        asset: grype_{{trimV .Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
+        format: tar.gz
+        windows_arm_emulation: true
+        checksum:
+          type: github_release
+          asset: grype_{{trimV .Version}}_checksums.txt
+          algorithm: sha256
+          cosign:
+            bundle:
+              type: github_release
+              asset: grype_{{trimV .Version}}_checksums.txt.sigstore.json
+            opts:
+              - --certificate-identity
+              - https://github.com/anchore/grype/.github/workflows/release.yaml@refs/heads/main
+              - --certificate-oidc-issuer
+              - https://token.actions.githubusercontent.com
               - --certificate-github-workflow-repository
               - anchore/grype
         overrides:
@@ -15673,6 +17006,32 @@ packages:
     description: Renovate alternative specific to aqua-registry. Overcome Renovate's scalability issue
     version_constraint: "false"
     version_overrides:
+      - version_constraint: semver("<= 0.1.5-1")
+        asset: aqua-registry-updater_{{.OS}}_{{.Arch}}.{{.Format}}
+        format: tar.gz
+        checksum:
+          type: github_release
+          asset: aqua-registry-updater_{{trimV .Version}}_checksums.txt
+          algorithm: sha256
+          cosign:
+            opts:
+              - --certificate-identity-regexp
+              - "https://github\\.com/suzuki-shunsuke/go-release-workflow/\\.github/workflows/release\\.yaml@.*"
+              - --certificate-oidc-issuer
+              - "https://token.actions.githubusercontent.com"
+              - --signature
+              - https://github.com/aquaproj/aqua-registry-updater/releases/download/{{.Version}}/aqua-registry-updater_{{trimV .Version}}_checksums.txt.sig
+              - --certificate
+              - https://github.com/aquaproj/aqua-registry-updater/releases/download/{{.Version}}/aqua-registry-updater_{{trimV .Version}}_checksums.txt.pem
+              - --certificate-github-workflow-repository
+              - aquaproj/aqua-registry-updater
+              - --certificate-github-workflow-ref
+              - refs/tags/{{.Version}}
+        slsa_provenance:
+          type: github_release
+          asset: aqua-registry-updater_{{.OS}}_{{.Arch}}.tar.gz.intoto.jsonl
+        supported_envs:
+          - linux/amd64
       - version_constraint: semver("<= 0.1.8")
         asset: aqua-registry-updater_{{.OS}}_{{.Arch}}.{{.Format}}
         format: tar.gz
@@ -15699,6 +17058,8 @@ packages:
           asset: aqua-registry-updater_{{.OS}}_{{.Arch}}.tar.gz.intoto.jsonl
         supported_envs:
           - linux/amd64
+        github_artifact_attestations:
+          signer_workflow: suzuki-shunsuke/go-release-workflow/.github/workflows/release.yaml
       - version_constraint: "true"
         asset: aqua-registry-updater_{{.OS}}_{{.Arch}}.{{.Format}}
         format: tar.gz
@@ -15721,6 +17082,8 @@ packages:
               - refs/tags/{{.Version}}
         supported_envs:
           - linux/amd64
+        github_artifact_attestations:
+          signer_workflow: suzuki-shunsuke/go-release-workflow/.github/workflows/release.yaml
   - type: github_release
     repo_owner: aquaproj
     repo_name: ar2
@@ -15847,6 +17210,8 @@ packages:
         slsa_provenance:
           type: github_release
           asset: multiple.intoto.jsonl
+        github_artifact_attestations:
+          signer_workflow: suzuki-shunsuke/go-release-workflow/.github/workflows/release.yaml
       - version_constraint: semver("<= 0.1.5")
         asset: registry-tool_{{.OS}}_{{.Arch}}.{{.Format}}
         format: tar.gz
@@ -15856,6 +17221,32 @@ packages:
           type: github_release
           asset: registry-tool_{{trimV .Version}}_checksums.txt
           algorithm: sha256
+      - version_constraint: semver("<= 0.3.0")
+        asset: registry-tool_{{.OS}}_{{.Arch}}.{{.Format}}
+        format: tar.gz
+        files:
+          - name: aqua-registry
+        checksum:
+          type: github_release
+          asset: registry-tool_{{trimV .Version}}_checksums.txt
+          algorithm: sha256
+          cosign:
+            opts:
+              - --certificate-oidc-issuer
+              - "https://token.actions.githubusercontent.com"
+              - --certificate-identity-regexp
+              - "https://github\\.com/suzuki-shunsuke/go-release-workflow/\\.github/workflows/release\\.yaml@.*"
+              - --certificate
+              - https://github.com/aquaproj/registry-tool/releases/download/{{.Version}}/registry-tool_{{trimV .Version}}_checksums.txt.pem
+              - --signature
+              - https://github.com/aquaproj/registry-tool/releases/download/{{.Version}}/registry-tool_{{trimV .Version}}_checksums.txt.sig
+              - --certificate-github-workflow-repository
+              - aquaproj/registry-tool
+              - --certificate-github-workflow-ref
+              - refs/tags/{{.Version}}
+        slsa_provenance:
+          type: github_release
+          asset: multiple.intoto.jsonl
       - version_constraint: semver("<= 0.3.6")
         asset: registry-tool_{{.OS}}_{{.Arch}}.{{.Format}}
         format: tar.gz
@@ -15882,6 +17273,8 @@ packages:
         slsa_provenance:
           type: github_release
           asset: multiple.intoto.jsonl
+        github_artifact_attestations:
+          signer_workflow: suzuki-shunsuke/go-release-workflow/.github/workflows/release.yaml
       - version_constraint: semver("<= 0.5.4")
         asset: argd_{{.OS}}_{{.Arch}}.{{.Format}}
         format: tar.gz
@@ -15905,6 +17298,8 @@ packages:
         slsa_provenance:
           type: github_release
           asset: multiple.intoto.jsonl
+        github_artifact_attestations:
+          signer_workflow: suzuki-shunsuke/go-release-workflow/.github/workflows/release.yaml
       - version_constraint: semver("<= 0.5.9")
         asset: argd_{{.OS}}_{{.Arch}}.{{.Format}}
         format: tar.gz
@@ -15928,6 +17323,8 @@ packages:
         slsa_provenance:
           type: github_release
           asset: multiple.intoto.jsonl
+        github_artifact_attestations:
+          signer_workflow: suzuki-shunsuke/go-release-workflow/.github/workflows/release.yaml
       - version_constraint: "true"
         asset: argd_{{.OS}}_{{.Arch}}.{{.Format}}
         format: tar.gz
@@ -15948,6 +17345,8 @@ packages:
               - aquaproj/registry-tool
               - --certificate-github-workflow-ref
               - refs/tags/{{.Version}}
+        github_artifact_attestations:
+          signer_workflow: suzuki-shunsuke/go-release-workflow/.github/workflows/release.yaml
   - type: github_release
     repo_owner: aquasecurity
     repo_name: chain-bench
@@ -18294,6 +19693,106 @@ packages:
         github_artifact_attestations:
           signer_workflow: astral-sh/uv/.github/workflows/release.yml
   - type: github_release
+    repo_owner: ataraxy-labs
+    repo_name: sem
+    description: Semantic version control => entity-level diffs, blame, and impact analysis on top of git. 28 languages via tree-sitter. Built for coding agents
+    version_constraint: "false"
+    version_overrides:
+      - version_constraint: Version == "v0.3.16"
+        no_asset: true
+      - version_constraint: Version == "v0.3.17"
+        asset: sem-{{.OS}}-{{.Arch}}.{{.Format}}
+        format: tar.gz
+        windows_arm_emulation: true
+        replacements:
+          amd64: x86_64
+        overrides:
+          - goos: darwin
+            replacements:
+              amd64: amd64
+          - goos: windows
+            format: zip
+        supported_envs:
+          - linux
+          - darwin/arm64
+          - windows/amd64
+      - version_constraint: semver("<= 0.3.6")
+        no_asset: true
+      - version_constraint: semver("<= 0.3.10")
+        asset: sem-{{.OS}}-{{.Arch}}.{{.Format}}
+        format: tar.gz
+        overrides:
+          - goos: linux
+            replacements:
+              amd64: x86_64
+        supported_envs:
+          - linux/amd64
+          - darwin/arm64
+      - version_constraint: semver("<= 0.3.15")
+        asset: sem-{{.OS}}-{{.Arch}}.{{.Format}}
+        format: tar.gz
+        windows_arm_emulation: true
+        replacements:
+          amd64: x86_64
+        overrides:
+          - goos: darwin
+            replacements:
+              amd64: amd64
+          - goos: windows
+            format: zip
+        supported_envs:
+          - linux
+          - darwin/arm64
+          - windows/amd64
+      - version_constraint: semver("<= 0.5.0")
+        asset: sem-{{.OS}}-{{.Arch}}.{{.Format}}
+        format: tar.gz
+        windows_arm_emulation: true
+        replacements:
+          amd64: x86_64
+        checksum:
+          type: github_release
+          asset: checksums.txt
+          algorithm: sha256
+        overrides:
+          - goos: darwin
+            replacements:
+              amd64: amd64
+        supported_envs:
+          - linux
+          - darwin/arm64
+          - windows/amd64
+      - version_constraint: semver("<= 0.5.2")
+        no_asset: true
+      - version_constraint: semver("<= 0.13.0")
+        asset: sem-{{.OS}}-{{.Arch}}.{{.Format}}
+        format: tar.gz
+        windows_arm_emulation: true
+        replacements:
+          amd64: x86_64
+        checksum:
+          type: github_release
+          asset: checksums.txt
+          algorithm: sha256
+        overrides:
+          - goos: darwin
+            replacements:
+              amd64: amd64
+        supported_envs:
+          - linux
+          - darwin/arm64
+          - windows/amd64
+      - version_constraint: "true"
+        asset: sem-{{.OS}}-{{.Arch}}.{{.Format}}
+        format: tar.gz
+        windows_arm_emulation: true
+        replacements:
+          amd64: x86_64
+        checksum:
+          type: github_release
+          asset: checksums.txt
+          algorithm: sha256
+  - type: github_release
     repo_owner: atc0005
     repo_name: send2teams
     description: Small CLI tool used to submit messages to Microsoft Teams
@@ -20588,10 +22087,16 @@ packages:
         supported_envs:
           - darwin
           - windows/amd64
+      - version_constraint: semver("< 10.0.0")
+        asset: buildifier-{{.OS}}-{{.Arch}}
+        format: raw
+        windows_arm_emulation: true
       - version_constraint: "true"
         asset: buildifier-{{.OS}}-{{.Arch}}
         format: raw
         windows_arm_emulation: true
+        github_artifact_attestations:
+          signer_workflow: bazel-contrib/buildtools/.github/workflows/release.yml
   - name: bazel-contrib/buildtools/buildozer
     aliases:
       - name: bazelbuild/buildtools/buildozer
@@ -20648,10 +22153,16 @@ packages:
         supported_envs:
           - darwin
           - windows/amd64
+      - version_constraint: semver("< 10.0.1")
+        asset: buildozer-{{.OS}}-{{.Arch}}
+        format: raw
+        windows_arm_emulation: true
       - version_constraint: "true"
         asset: buildozer-{{.OS}}-{{.Arch}}
         format: raw
         windows_arm_emulation: true
+        github_artifact_attestations:
+          signer_workflow: bazel-contrib/buildtools/.github/workflows/release.yml
   - type: github_release
     repo_owner: bazelbuild
     repo_name: bazel
@@ -22002,7 +23513,7 @@ packages:
           - darwin
           - windows
           - amd64
-      - version_constraint: "true"
+      - version_constraint: semver("<= 2026.10.1")
         asset: bw-{{.OS}}-{{.SemVer}}.{{.Format}}
         format: zip
         replacements:
@@ -22014,6 +23525,18 @@ packages:
           - goos: darwin
             goarch: arm64
             asset: bw-{{.OS}}-{{.Arch}}-{{.SemVer}}.{{.Format}}
+      - version_constraint: "true"
+        asset: bw-bit-{{.OS}}-{{.SemVer}}.{{.Format}}
+        format: zip
+        replacements:
+          darwin: macos
+        overrides:
+          - goos: linux
+            goarch: arm64
+            asset: bw-bit-{{.OS}}-{{.Arch}}-{{.SemVer}}.{{.Format}}
+          - goos: darwin
+            goarch: arm64
+            asset: bw-bit-{{.OS}}-{{.Arch}}-{{.SemVer}}.{{.Format}}
   - type: github_release
     repo_owner: bitwarden
     repo_name: sdk-sm
@@ -23024,6 +24547,16 @@ packages:
         windows_arm_emulation: true
         replacements:
           darwin: macos
+      - version_constraint: semver("< 0.9.0")
+        asset: ink-{{.OS}}-{{.Arch}}
+        format: raw
+        windows_arm_emulation: true
+        replacements:
+          darwin: macos
+        checksum:
+          type: github_release
+          asset: SHA256SUMS
+          algorithm: sha256
       - version_constraint: "true"
         asset: ink-{{.OS}}-{{.Arch}}
         format: raw
@@ -23034,6 +24567,8 @@ packages:
           type: github_release
           asset: SHA256SUMS
           algorithm: sha256
+        github_artifact_attestations:
+          signer_workflow: borghei/ink/.github/workflows/release.yml
   - type: github_release
     repo_owner: boyter
     repo_name: cs
@@ -23514,6 +25049,26 @@ packages:
         overrides:
           - goos: windows
             format: zip
+      - version_constraint: semver("< 0.3.0")
+        asset: bronto_{{trimV .Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
+        format: tar.gz
+        checksum:
+          type: github_release
+          asset: checksums.txt
+          algorithm: sha256
+          cosign:
+            opts:
+              - --certificate
+              - https://github.com/bronto-community/bronto-cli/releases/download/{{.Version}}/checksums.txt.pem
+              - --certificate-identity-regexp
+              - "^https://github\\.com/bronto-community/bronto-cli/\\.github/workflows/.+\\.ya?ml@refs/tags/\\Q{{.Version}}\\E$"
+              - --certificate-oidc-issuer
+              - https://token.actions.githubusercontent.com
+              - --signature
+              - https://github.com/bronto-community/bronto-cli/releases/download/{{.Version}}/checksums.txt.sig
+        overrides:
+          - goos: windows
+            format: zip
       - version_constraint: "true"
         asset: bronto_{{trimV .Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
         format: tar.gz
@@ -23534,6 +25089,8 @@ packages:
         overrides:
           - goos: windows
             format: zip
+        github_artifact_attestations:
+          signer_workflow: bronto-community/bronto-cli/.github/workflows/release.yml
   - type: github_release
     repo_owner: bronze1man
     repo_name: yaml2json
@@ -29849,6 +31406,22 @@ packages:
           darwin: apple-darwin
           linux: unknown-linux-gnu
           windows: pc-windows-msvc
+      - version_constraint: semver("< 0.15.1")
+        asset: eksup-{{.Version}}-{{.Arch}}-{{.OS}}.{{.Format}}
+        format: tar.gz
+        windows_arm_emulation: true
+        files:
+          - name: eksup
+            src: "{{.AssetWithoutExt}}/eksup"
+        replacements:
+          amd64: x86_64
+          arm64: aarch64
+          darwin: apple-darwin
+          linux: unknown-linux-gnu
+          windows: pc-windows-msvc
+        overrides:
+          - goos: windows
+            format: zip
       - version_constraint: "true"
         asset: eksup-{{.Version}}-{{.Arch}}-{{.OS}}.{{.Format}}
         format: tar.gz
@@ -29865,6 +31438,8 @@ packages:
         overrides:
           - goos: windows
             format: zip
+        github_artifact_attestations:
+          signer_workflow: clowdhaus/eksup/.github/workflows/release.yaml
   - type: github_release
     repo_owner: cnosuke
     repo_name: kushi
@@ -32131,6 +33706,16 @@ packages:
     description: The command that searches the current directory or parent directories for a specific file and returns the closest path
     version_constraint: "false"
     version_overrides:
+      - version_constraint: semver("< 2.0.0")
+        asset: closest_{{trimV .Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
+        format: tar.gz
+        checksum:
+          type: github_release
+          asset: closest_{{trimV .Version}}_checksums.txt
+          algorithm: sha256
+        supported_envs:
+          - linux
+          - darwin
       - version_constraint: "true"
         asset: closest_{{trimV .Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
         format: tar.gz
@@ -32141,6 +33726,8 @@ packages:
         supported_envs:
           - linux
           - darwin
+        github_artifact_attestations:
+          signer_workflow: corrupt952/closest/.github/workflows/release.yaml
   - type: github_release
     repo_owner: cortesi
     repo_name: modd
@@ -32263,6 +33850,15 @@ packages:
           type: github_release
           asset: "{{.Asset}}.sha256"
           algorithm: sha256
+        cosign:
+          bundle:
+            type: github_release
+            asset: "{{.Asset}}.sigstore.json"
+          opts:
+            - --certificate-identity-regexp
+            - ^https://github\.com/cplieger/ci/\.github/workflows/docker-release\.yaml@
+            - --certificate-oidc-issuer
+            - https://token.actions.githubusercontent.com
   - type: github_release
     repo_owner: crate-ci
     repo_name: committed
@@ -32628,6 +34224,16 @@ packages:
         overrides:
           - goos: windows
             format: zip
+      - version_constraint: semver("< 4.34.0")
+        asset: diun_{{trimV .Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
+        format: tar.gz
+        checksum:
+          type: github_release
+          asset: checksums.txt
+          algorithm: sha256
+        overrides:
+          - goos: windows
+            format: zip
       - version_constraint: "true"
         asset: diun_{{trimV .Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
         format: tar.gz
@@ -32635,6 +34241,15 @@ packages:
           type: github_release
           asset: checksums.txt
           algorithm: sha256
+        cosign:
+          bundle:
+            type: github_release
+            asset: diun_{{trimV .Version}}_{{.OS}}_{{.Arch}}.sigstore.json
+          opts:
+            - --certificate-identity-regexp
+            - ^https://github\.com/docker/github-builder/\.github/workflows/bake\.yml@
+            - --certificate-oidc-issuer
+            - https://token.actions.githubusercontent.com
         overrides:
           - goos: windows
             format: zip
@@ -33669,13 +35284,25 @@ packages:
     repo_name: d2
     aliases:
       - name: terrastruct/d2
-    asset: d2-{{.Version}}-{{.OS}}-{{.Arch}}.tar.gz
     description: D2 is a modern diagram scripting language that turns text to diagrams
-    replacements:
-      darwin: macos
-    files:
-      - name: d2
-        src: d2-{{.Version}}/bin/d2
+    version_constraint: "false"
+    version_overrides:
+      - version_constraint: semver("< 0.8.2")
+        asset: d2-{{.Version}}-{{.OS}}-{{.Arch}}.tar.gz
+        replacements:
+          darwin: macos
+        files:
+          - name: d2
+            src: d2-{{.Version}}/bin/d2
+      - version_constraint: "true"
+        asset: d2-{{.Version}}-{{.OS}}-{{.Arch}}.tar.gz
+        replacements:
+          darwin: macos
+        files:
+          - name: d2
+            src: d2-{{.Version}}/bin/d2
+        github_artifact_attestations:
+          signer_workflow: d2lang/d2/.github/workflows/release-archives.yml
   - type: github_release
     repo_owner: dadav
     repo_name: helm-schema
@@ -33855,6 +35482,13 @@ packages:
         supported_envs:
           - linux
           - darwin
+      - version_constraint: semver("< 2.18.0")
+        asset: dagu_{{trimV .Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
+        format: tar.gz
+        checksum:
+          type: github_release
+          asset: checksums.txt
+          algorithm: sha256
       - version_constraint: "true"
         asset: dagu_{{trimV .Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
         format: tar.gz
@@ -33862,6 +35496,8 @@ packages:
           type: github_release
           asset: checksums.txt
           algorithm: sha256
+        github_artifact_attestations:
+          signer_workflow: dagucloud/dagu/.github/workflows/release.yaml
   - type: github_release
     repo_owner: dahlia
     repo_name: gukhanmun
@@ -36553,10 +38189,13 @@ packages:
         asset: direnv.{{.OS}}-{{.Arch}}
         format: raw
         windows_arm_emulation: true
-      - version_constraint: "true"
+      - version_constraint: semver("<= 2.37.1")
         asset: direnv.{{.OS}}-{{.Arch}}
         format: raw
         complete_windows_ext: false
+      - version_constraint: "true"
+        asset: direnv.{{.OS}}-{{.Arch}}
+        format: raw
   - type: github_release
     repo_owner: dispatchrun
     repo_name: wzprof
@@ -40669,6 +42308,35 @@ packages:
           - windows/amd64
       - version_constraint: semver("<= 0.0.12")
         no_asset: true
+      - version_constraint: semver("<= 0.2.5")
+        asset: shuck-cli-{{.Arch}}-{{.OS}}.{{.Format}}
+        format: tar.xz
+        windows_arm_emulation: true
+        files:
+          - name: shuck
+            src: "{{.AssetWithoutExt}}/shuck"
+        replacements:
+          amd64: x86_64
+          arm64: aarch64
+          darwin: apple-darwin
+          linux: unknown-linux-musl
+          windows: pc-windows-msvc
+        checksum:
+          type: github_release
+          asset: "{{.Asset}}.sha256"
+          algorithm: sha256
+        overrides:
+          - goos: darwin
+            replacements:
+              amd64: amd64
+          - goos: windows
+            format: zip
+            files:
+              - name: shuck
+        supported_envs:
+          - linux
+          - darwin/arm64
+          - windows/amd64
       - version_constraint: "true"
         asset: shuck-cli-{{.Arch}}-{{.OS}}.{{.Format}}
         format: tar.xz
@@ -40698,6 +42366,8 @@ packages:
           - linux
           - darwin/arm64
           - windows/amd64
+        github_artifact_attestations:
+          signer_workflow: ewhauser/shuck/.github/workflows/release.yml
   - type: github_release
     repo_owner: exercism
     repo_name: cli
@@ -44041,6 +45711,16 @@ packages:
     description: A maintained fork of zmwangx's command output timestamper
     version_constraint: "false"
     version_overrides:
+      - version_constraint: semver("<= 0.3.1")
+        asset: ets_{{trimV .Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
+        format: tar.gz
+        checksum:
+          type: github_release
+          asset: ets_{{trimV .Version}}_checksums.txt
+          algorithm: sha256
+        supported_envs:
+          - linux
+          - darwin
       - version_constraint: "true"
         asset: ets_{{trimV .Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
         format: tar.gz
@@ -44051,6 +45731,8 @@ packages:
         supported_envs:
           - linux
           - darwin
+        github_artifact_attestations:
+          signer_workflow: gdubicki/ets/.github/workflows/release.yml
   - type: github_release
     repo_owner: gefyrahq
     repo_name: gefyra
@@ -44314,6 +45996,21 @@ packages:
             asset: ddosify_{{trimV .Version}}_{{.OS}}_all.{{.Format}}
           - goos: windows
             format: zip
+      - version_constraint: semver("<= 2.1.0")
+        asset: ddosify_{{trimV .Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
+        files:
+          - name: ddosify
+        format: tar.gz
+        rosetta2: true
+        checksum:
+          type: github_release
+          asset: checksums.txt
+          algorithm: sha256
+        overrides:
+          - goos: darwin
+            asset: ddosify_{{trimV .Version}}_{{.OS}}_all.{{.Format}}
+          - goos: windows
+            format: zip
       - version_constraint: "true"
         asset: ddosify_{{trimV .Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
         files:
@@ -44329,6 +46026,8 @@ packages:
             asset: ddosify_{{trimV .Version}}_{{.OS}}_all.{{.Format}}
           - goos: windows
             format: zip
+        github_artifact_attestations:
+          signer_workflow: getanteon/anteon/.github/workflows/release.yml
   - type: http
     repo_owner: ryan-pip
     repo_name: dbt-fusion-versions
@@ -51205,6 +52904,39 @@ packages:
           - goos: windows
             format: zip
   - type: github_release
+    repo_owner: gumlet
+    repo_name: cli
+    description: Command line interface for Gumlet
+    files:
+      - name: gumlet
+    version_constraint: "false"
+    version_overrides:
+      - version_constraint: semver("<= 1.2.1")
+        asset: gumlet_{{.OS}}_{{.Arch}}.{{.Format}}
+        format: tar.gz
+        windows_arm_emulation: true
+        replacements:
+          amd64: x86_64
+        overrides:
+          - goos: windows
+            format: zip
+        checksum:
+          type: github_release
+          asset: checksums.txt
+          algorithm: sha256
+      - version_constraint: "true"
+        asset: gumlet_{{.OS}}_{{.Arch}}.{{.Format}}
+        format: tar.gz
+        replacements:
+          amd64: x86_64
+        overrides:
+          - goos: windows
+            format: zip
+        checksum:
+          type: github_release
+          asset: checksums.txt
+          algorithm: sha256
+  - type: github_release
     repo_owner: guptarohit
     repo_name: asciigraph
     description: Go package to make lightweight ASCII line graph ╭┈╯ in command line apps with no other dependencies
@@ -51360,6 +53092,36 @@ packages:
           - goos: windows
             format: zip
   - type: github_release
+    repo_owner: h5i-dev
+    repo_name: h5i
+    description: An Axum-based Rust web framework with Lean 4-verifiable application kernels that run on servers, bare-metal embedded devices, and GPUs, plus integrated security testing
+    version_constraint: "false"
+    version_overrides:
+      - version_constraint: "true"
+        asset: h5i-{{.Version}}-{{.Arch}}-{{.OS}}.{{.Format}}
+        format: tar.gz
+        windows_arm_emulation: true
+        replacements:
+          amd64: x86_64
+          arm64: aarch64
+          darwin: apple-darwin
+          linux: unknown-linux-musl
+          windows: pc-windows-msvc
+        checksum:
+          type: github_release
+          asset: "{{.Asset}}.sha256"
+          algorithm: sha256
+        overrides:
+          - goos: darwin
+            replacements:
+              amd64: amd64
+          - goos: windows
+            format: zip
+        supported_envs:
+          - linux
+          - darwin/arm64
+          - windows/amd64
+  - type: github_release
     repo_owner: hadolint
     repo_name: hadolint
     description: Dockerfile linter, validate inline bash, written in Haskell
@@ -51462,6 +53224,12 @@ packages:
       type: github_release
       asset: checksums-{{.Version}}_sha512.txt
       algorithm: sha512
+    version_constraint: "false"
+    version_overrides:
+      - version_constraint: semver("<= 5.3.0")
+      - version_constraint: "true"
+        github_artifact_attestations:
+          signer_workflow: hairyhenderson/gomplate/.github/workflows/release-please.yml
   - type: github_release
     repo_owner: handlename
     repo_name: awsc
@@ -57308,6 +59076,16 @@ packages:
     description: Instant, easy, and predictable development environments
     version_constraint: "false"
     version_overrides:
+      - version_constraint: semver("< 0.22.0")
+        asset: devbox_{{.Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
+        format: tar.gz
+        checksum:
+          type: github_release
+          asset: checksums.txt
+          algorithm: sha256
+        supported_envs:
+          - linux
+          - darwin
       - version_constraint: "true"
         asset: devbox_{{.Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
         format: tar.gz
@@ -57318,6 +59096,8 @@ packages:
         supported_envs:
           - linux
           - darwin
+        github_artifact_attestations:
+          signer_workflow: jetify-com/devbox/.github/workflows/cli-release.yml
   - type: github_release
     repo_owner: jez
     repo_name: as-tree
@@ -57711,6 +59491,43 @@ packages:
         format: raw
         windows_arm_emulation: true
         complete_windows_ext: false
+  - type: github_release
+    repo_owner: jnsahaj
+    repo_name: lumen
+    description: Beautiful git diff viewer, generate commits with AI, get summary of changes, all from the CLI
+    version_constraint: "false"
+    version_overrides:
+      - version_constraint: semver("<= 2.4.0")
+        asset: lumen.{{.Format}}
+        format: tar.gz
+        supported_envs:
+          - darwin/arm64
+      - version_constraint: semver("<= 2.30.0")
+        asset: lumen-{{.Arch}}-{{.OS}}.{{.Format}}
+        format: tar.gz
+        replacements:
+          amd64: x86_64
+          arm64: aarch64
+          darwin: apple-darwin
+        supported_envs:
+          - darwin
+      - version_constraint: "true"
+        asset: lumen-{{.Arch}}-{{.OS}}.{{.Format}}
+        format: tar.gz
+        replacements:
+          amd64: x86_64
+          arm64: aarch64
+          darwin: apple-darwin
+          linux: unknown-linux-musl
+        checksum:
+          type: github_release
+          asset: "{{.Asset}}.sha256"
+          algorithm: sha256
+        supported_envs:
+          - linux
+          - darwin
+        github_artifact_attestations:
+          signer_workflow: jnsahaj/lumen/.github/workflows/release.yml
   - type: github_release
     repo_owner: joehillen
     repo_name: sysz
@@ -59881,6 +61698,17 @@ packages:
     description: deck is a tool for creating deck using Markdown and Google Slides
     version_constraint: "false"
     version_overrides:
+      - version_constraint: semver("<= 1.24.3")
+        asset: deck_{{.Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
+        format: tar.gz
+        windows_arm_emulation: true
+        checksum:
+          type: github_release
+          asset: checksums.txt
+          algorithm: sha256
+        overrides:
+          - goos: darwin
+            format: zip
       - version_constraint: "true"
         asset: deck_{{.Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
         format: tar.gz
@@ -59892,6 +61720,8 @@ packages:
         overrides:
           - goos: darwin
             format: zip
+        github_artifact_attestations:
+          signer_workflow: k1LoW/deck/.github/workflows/release-build.yml
   - type: github_release
     repo_owner: k1LoW
     repo_name: gh-do
@@ -60904,6 +62734,19 @@ packages:
       type: github_release
       asset: checksums.txt
       algorithm: sha256
+    version_constraint: "false"
+    version_overrides:
+      - version_constraint: semver("< 3.0.0")
+      - version_constraint: "true"
+        cosign:
+          bundle:
+            type: github_release
+            asset: packslip.sigstore.json
+          opts:
+            - --certificate-identity
+            - https://github.com/kayac/ecspresso/.github/workflows/tagpr-release.yml@refs/heads/v3
+            - --certificate-oidc-issuer
+            - https://token.actions.githubusercontent.com
   - type: github_release
     repo_owner: kayac
     repo_name: go-katsubushi
@@ -61756,6 +63599,25 @@ packages:
       type: github_release
       asset: checksums.txt
       algorithm: sha256
+    version_constraint: "false"
+    version_overrides:
+      # checksums.txt is signed from knative-v1.8.0, keyless, by Knative's release service account.
+      - version_constraint: semverWithVersion(">= 1.8.0", trimPrefix(Version, "knative-"))
+        checksum:
+          type: github_release
+          asset: checksums.txt
+          algorithm: sha256
+          cosign:
+            opts:
+              - --certificate-identity
+              - signer@knative-releases.iam.gserviceaccount.com
+              - --certificate-oidc-issuer
+              - https://accounts.google.com
+              - --signature
+              - https://github.com/knative/client/releases/download/{{.Version}}/checksums.txt.sig
+              - --certificate
+              - https://github.com/knative/client/releases/download/{{.Version}}/checksums.txt.pem
+      - version_constraint: "true"
   - type: github_release
     repo_owner: knative
     repo_name: func
@@ -61766,13 +63628,35 @@ packages:
       type: github_release
       asset: checksums.txt
       algorithm: sha256
-    version_constraint: semverWithVersion(">= 1.7.0", trimPrefix(Version, "knative-")) or semver(">= 0.26.0")
-    # support linux/arm64
-    supported_envs:
-      - darwin
-      - linux
-      - amd64
+    version_constraint: "false"
     version_overrides:
+      # checksums.txt is signed from knative-v1.8.0, keyless, by Knative's release service account.
+      - version_constraint: semverWithVersion(">= 1.8.0", trimPrefix(Version, "knative-"))
+        checksum:
+          type: github_release
+          asset: checksums.txt
+          algorithm: sha256
+          cosign:
+            opts:
+              - --certificate-identity
+              - signer@knative-releases.iam.gserviceaccount.com
+              - --certificate-oidc-issuer
+              - https://accounts.google.com
+              - --signature
+              - https://github.com/knative/func/releases/download/{{.Version}}/checksums.txt.sig
+              - --certificate
+              - https://github.com/knative/func/releases/download/{{.Version}}/checksums.txt.pem
+        # support linux/arm64
+        supported_envs:
+          - darwin
+          - linux
+          - amd64
+      - version_constraint: semverWithVersion(">= 1.7.0", trimPrefix(Version, "knative-")) or semver(">= 0.26.0")
+        # support linux/arm64
+        supported_envs:
+          - darwin
+          - linux
+          - amd64
       - version_constraint: semver(">= 0.23.1")
         # support darwin/arm64
         supported_envs:
@@ -62256,6 +64140,13 @@ packages:
           type: github_release
           asset: checksums.txt
           algorithm: sha256
+  - type: github_content
+    repo_owner: kolunmi
+    repo_name: ttyscheme
+    description: Collection of Color Schemes for the TTY
+    path: ttyscheme
+    supported_envs:
+      - linux
   - type: github_release
     repo_owner: konradsz
     repo_name: igrep
@@ -67512,6 +69403,41 @@ packages:
     repo_name: goda
     description: Go Dependency Analysis toolkit
   - type: github_release
+    repo_owner: losfair
+    repo_name: zeroserve
+    description: Zero-config, fast `io_uring`-based HTTPS server
+    version_constraint: "false"
+    version_overrides:
+      - version_constraint: semver("<= 0.2.12-alpha.12")
+        asset: zeroserve-{{.Arch}}-{{.OS}}
+        format: raw
+        replacements:
+          amd64: x86_64
+          arm64: aarch64
+        supported_envs:
+          - linux
+      - version_constraint: "true"
+        asset: zeroserve-{{.Arch}}-{{.OS}}
+        format: raw
+        replacements:
+          amd64: x86_64
+          arm64: aarch64
+        checksum:
+          type: github_release
+          asset: SHA256SUMS
+          algorithm: sha256
+          cosign:
+            opts:
+              - --certificate-identity-regexp
+              - "^https://github\\.com/losfair/zeroserve/\\.github/workflows/.+\\.ya?ml@refs/tags/\\Q{{.Version}}\\E$"
+              - --certificate-oidc-issuer
+              - https://token.actions.githubusercontent.com
+            bundle:
+              type: github_release
+              asset: SHA256SUMS.sigstore.json
+        supported_envs:
+          - linux
+  - type: github_release
     repo_owner: lotabout
     repo_name: rargs
     description: "xargs + awk with pattern matching support. `ls *.bak | rargs -p '(.*)\\.bak' mv {0} {1}`"
@@ -67667,6 +69593,27 @@ packages:
           - name: luau-analyze
           - name: luau-ast
           - name: luau-compile
+  - type: github_release
+    repo_owner: lukeed
+    repo_name: lane
+    description: Copy-on-write worktrees with memory that survives them
+    version_constraint: "false"
+    version_overrides:
+      - version_constraint: "true"
+        asset: lane-{{.Arch}}-{{.OS}}.{{.Format}}
+        format: tar.gz
+        replacements:
+          amd64: x86_64
+          arm64: aarch64
+          darwin: apple-darwin
+          linux: unknown-linux-musl
+        checksum:
+          type: github_release
+          asset: "{{.Asset}}.sha256"
+          algorithm: sha256
+        supported_envs:
+          - linux
+          - darwin
   - type: github_release
     repo_owner: lusingander
     repo_name: ddv
@@ -68712,6 +70659,8 @@ packages:
         overrides:
           - goos: windows
             format: zip
+        github_artifact_attestations:
+          signer_workflow: masasuzu/clrnd/.github/workflows/release.yml
   - type: github_release
     repo_owner: mashiike
     repo_name: acrun
@@ -69335,6 +71284,8 @@ packages:
             files:
               - name: wt
               - name: git-wt
+        github_artifact_attestations:
+          signer_workflow: max-sixty/worktrunk/.github/workflows/release.yaml
   - type: github_release
     repo_owner: maxpert
     repo_name: marmot
@@ -69887,6 +71838,29 @@ packages:
         supported_envs:
           - linux
           - darwin
+  - type: github_release
+    repo_owner: mgantlett
+    repo_name: nomos
+    description: "Transactional Go runtime between any coding agent and Git: causal INT/SUB spec-vs-code DAGs, isolated git worktrees, 42 polyglot anti-shim AST checks, receipt-gated SQLite memory, and atomic 2PC releases"
+    version_constraint: "false"
+    version_overrides:
+      - version_constraint: Version == "v4.10.0"
+        no_asset: true
+      - version_constraint: "true"
+        asset: nomos_{{.OS}}_{{.Arch}}.{{.Format}}
+        format: tar.gz
+        replacements:
+          amd64: x86_64
+          darwin: Darwin
+          linux: Linux
+          windows: Windows
+        checksum:
+          type: github_release
+          asset: checksums.txt
+          algorithm: sha256
+        overrides:
+          - goos: windows
+            format: zip
   - type: github_release
     repo_owner: mgdm
     repo_name: htmlq
@@ -74583,6 +76557,21 @@ packages:
         overrides:
           - goos: windows
             format: zip
+      - version_constraint: semver("<= 0.2.91")
+        asset: act_{{.OS}}_{{.Arch}}.{{.Format}}
+        format: tar.gz
+        replacements:
+          amd64: x86_64
+          darwin: Darwin
+          linux: Linux
+          windows: Windows
+        checksum:
+          type: github_release
+          asset: checksums.txt
+          algorithm: sha256
+        overrides:
+          - goos: windows
+            format: zip
       - version_constraint: "true"
         asset: act_{{.OS}}_{{.Arch}}.{{.Format}}
         format: tar.gz
@@ -74598,6 +76587,8 @@ packages:
         overrides:
           - goos: windows
             format: zip
+        github_artifact_attestations:
+          signer_workflow: nektos/act/.github/workflows/release.yml
   - type: github_release
     repo_owner: nektro
     repo_name: zigmod
@@ -75256,21 +77247,6 @@ packages:
     supported_envs:
       - darwin
   - type: github_release
-    repo_owner: nishanths
-    repo_name: license
-    description: Command line license text generator
-    version_constraint: "false"
-    version_overrides:
-      - version_constraint: semver("<= 3.0.0")
-        no_asset: true
-      - version_constraint: "true"
-        asset: license-{{.Version}}-{{.OS}}-{{.Arch}}
-        format: raw
-        checksum:
-          type: github_release
-          asset: SHA256SUMS.txt
-          algorithm: sha256
-  - type: github_release
     repo_owner: nklmilojevic
     repo_name: sofka
     description: "A Kubernetes TUI, reimagined in Rust - built on kube-rs and ratatui, async-first from the ground up"
@@ -75298,6 +77274,21 @@ packages:
         supported_envs:
           - linux
           - darwin
+      - version_constraint: semver("<= 0.27.2")
+        asset: sofka-{{.Version}}-{{.Arch}}-{{.OS}}.{{.Format}}
+        format: tar.gz
+        replacements:
+          amd64: x86_64
+          arm64: aarch64
+          darwin: apple-darwin
+          linux: unknown-linux-gnu
+        checksum:
+          type: github_release
+          asset: SHA256SUMS
+          algorithm: sha256
+        supported_envs:
+          - linux
+          - darwin
       - version_constraint: "true"
         asset: sofka-{{.Version}}-{{.Arch}}-{{.OS}}.{{.Format}}
         format: tar.gz
@@ -75313,6 +77304,8 @@ packages:
         supported_envs:
           - linux
           - darwin
+        github_artifact_attestations:
+          signer_workflow: nklmilojevic/sofka/.github/workflows/release.yaml
   - type: github_release
     repo_owner: nmstate
     repo_name: nmstate
@@ -77156,7 +79149,7 @@ packages:
     version_overrides:
       - version_constraint: Version == "v0.0.6--context-conduit-saphire"
         no_asset: true
-      - version_constraint: semver("<= 0.0.13")
+      - version_constraint: semver("<= 0.0.12")
         asset: tunnel-client-{{.Version}}-{{.OS}}-{{.Arch}}.{{.Format}}
         format: zip
         checksum:
@@ -77179,6 +79172,8 @@ packages:
             - https://github.com/openai/tunnel-client/.github/workflows/release.yml@refs/tags/{{.Version}}
             - --certificate-oidc-issuer
             - https://token.actions.githubusercontent.com
+        github_artifact_attestations:
+          signer_workflow: openai/tunnel-client/.github/workflows/release.yml
   - name: openbao/openbao/bao
     type: github_release
     repo_owner: openbao
@@ -78463,6 +80458,12 @@ packages:
       type: github_release
       asset: oras_{{trimV .Version}}_checksums.txt
       algorithm: sha256
+    version_constraint: "false"
+    version_overrides:
+      - version_constraint: semver("<= 1.3.5")
+      - version_constraint: "true"
+        github_artifact_attestations:
+          signer_workflow: oras-project/oras/.github/workflows/release-github.yml
   - type: github_release
     repo_owner: orf
     repo_name: gping
@@ -81546,6 +83547,33 @@ packages:
           asset: SHA256SUMS
           algorithm: sha256
   - type: github_release
+    repo_owner: plumlang
+    repo_name: plumlang
+    description: Small, fast, memory-safe programming language with a plain-English syntax
+    version_constraint: "false"
+    files:
+      - name: plum
+        src: "{{.AssetWithoutExt}}/plum"
+    version_overrides:
+      - version_constraint: "true"
+        asset: plum-{{trimV .Version}}-{{.OS}}-universal.{{.Format}}
+        format: tar.gz
+        replacements:
+          amd64: x86_64
+          darwin: macos
+        checksum:
+          type: github_release
+          asset: SHA256SUMS
+          algorithm: sha256
+        overrides:
+          - goos: linux
+            asset: plum-{{trimV .Version}}-{{.OS}}-{{.Arch}}.{{.Format}}
+          - goos: windows
+            format: zip
+            asset: plum-{{trimV .Version}}-{{.OS}}-{{.Arch}}.{{.Format}}
+        github_artifact_attestations:
+          signer_workflow: plumlang/plumlang/.github/workflows/release.yml
+  - type: github_release
     repo_owner: pluveto
     repo_name: upgit
     description: Another upload hub that supports clipboard. It works well with Typora, Snipaste, VSCode
@@ -81862,14 +83890,6 @@ packages:
         supported_envs:
           - linux
           - darwin
-  - type: github_release
-    repo_owner: porter-dev
-    repo_name: porter
-    asset: porter_{{.Version}}_{{title .OS}}_x86_64.zip
-    description: Kubernetes powered PaaS that runs in your own cloud
-    supported_envs:
-      - darwin
-      - linux
   - type: github_content
     repo_owner: postfinance
     repo_name: kubectl-sudo
@@ -83252,25 +85272,6 @@ packages:
         files:
           - name: pulumi
             src: pulumi/pulumi
-  - type: github_release
-    repo_owner: pulumi
-    repo_name: tf2pulumi
-    asset: tf2pulumi-{{.Version}}-{{.OS}}-{{.Arch}}.{{.Format}}
-    format: tar.gz
-    description: A tool to convert Terraform projects to Pulumi TypeScript programs
-    replacements:
-      amd64: x64
-    overrides:
-      - goos: windows
-        format: zip
-    supported_envs:
-      - darwin
-      - linux
-      - amd64
-    checksum:
-      type: github_release
-      asset: tf2pulumi_{{trimV .Version}}_checksums.txt
-      algorithm: sha256
   - type: github_release
     repo_owner: purpleclay
     repo_name: dns53
@@ -86606,6 +88607,8 @@ packages:
             files:
               - name: runx
                 src: "{{.AssetWithoutExt}}/runx"
+        github_artifact_attestations:
+          signer_workflow: runxhq/runx/.github/workflows/release.yml
       - version_constraint: "true"
         asset: runx-{{.SemVer}}-{{.Arch}}-{{.OS}}.{{.Format}}
         format: tar.gz
@@ -86637,6 +88640,8 @@ packages:
                 src: "{{.AssetWithoutExt}}/runx"
               - name: runx-js-worker
                 src: "{{.AssetWithoutExt}}/runx-js-worker"
+        github_artifact_attestations:
+          signer_workflow: runxhq/runx/.github/workflows/release.yml
   - type: github_release
     repo_owner: russellbanks
     repo_name: Komac
@@ -91873,7 +93878,7 @@ packages:
     repo_owner: slok
     repo_name: sloth
     description: Easy and simple Prometheus SLO (service level objectives) generator
-    version_filter: not Version startsWith "sloth-helm-chart-"
+    version_filter: not (Version startsWith "sloth-helm-chart-")
     version_constraint: "false"
     version_overrides:
       - version_constraint: "true"
@@ -97064,6 +99069,33 @@ packages:
     description: Tool to fork a repository, commit files, create a pull request and upload assets using GitHub API
     version_constraint: "false"
     version_overrides:
+      - version_constraint: semver("<= 1.16.0-1")
+        asset: ghcp_{{.OS}}_{{.Arch}}.{{.Format}}
+        format: tar.gz
+        overrides:
+          - goos: windows
+            format: zip
+        slsa_provenance:
+          type: github_release
+          asset: multiple.intoto.jsonl
+        checksum:
+          type: github_release
+          asset: ghcp_{{trimV .Version}}_checksums.txt
+          algorithm: sha256
+          cosign:
+            opts:
+              - --certificate-identity-regexp
+              - "https://github\\.com/suzuki-shunsuke/go-release-workflow/\\.github/workflows/release\\.yaml@.*"
+              - --certificate-oidc-issuer
+              - "https://token.actions.githubusercontent.com"
+              - --signature
+              - https://github.com/suzuki-shunsuke/ghcp/releases/download/{{.Version}}/ghcp_{{trimV .Version}}_checksums.txt.sig
+              - --certificate
+              - https://github.com/suzuki-shunsuke/ghcp/releases/download/{{.Version}}/ghcp_{{trimV .Version}}_checksums.txt.pem
+              - --certificate-github-workflow-repository
+              - suzuki-shunsuke/ghcp
+              - --certificate-github-workflow-ref
+              - refs/tags/{{.Version}}
       - version_constraint: semver("<= 1.16.0")
         asset: ghcp_{{.OS}}_{{.Arch}}.{{.Format}}
         format: tar.gz
@@ -97091,6 +99123,8 @@ packages:
               - suzuki-shunsuke/ghcp
               - --certificate-github-workflow-ref
               - refs/tags/{{.Version}}
+        github_artifact_attestations:
+          signer_workflow: suzuki-shunsuke/go-release-workflow/.github/workflows/release.yaml
       - version_constraint: "true"
         asset: ghcp_{{.OS}}_{{.Arch}}.{{.Format}}
         format: tar.gz
@@ -97115,6 +99149,8 @@ packages:
               - suzuki-shunsuke/ghcp
               - --certificate-github-workflow-ref
               - refs/tags/{{.Version}}
+        github_artifact_attestations:
+          signer_workflow: suzuki-shunsuke/go-release-workflow/.github/workflows/release.yaml
   - type: github_release
     repo_owner: suzuki-shunsuke
     repo_name: ghd2i
@@ -100135,18 +102171,36 @@ packages:
     repo_owner: tcnksm
     repo_name: ghr
     description: Upload multiple artifacts to GitHub Release in parallel
-    rosetta2: true
-    supported_envs:
-      - darwin
-      - amd64
-    asset: ghr_{{.Version}}_{{.OS}}_amd64.{{.Format}}
-    files:
-      - name: ghr
-        src: ghr_{{.Version}}_{{.OS}}_amd64/ghr
-    format: zip
-    overrides:
-      - goos: linux
-        format: tar.gz
+    version_constraint: "false"
+    version_overrides:
+      - version_constraint: semver("< 0.18.5")
+        rosetta2: true
+        supported_envs:
+          - darwin
+          - amd64
+        asset: ghr_{{.Version}}_{{.OS}}_amd64.{{.Format}}
+        files:
+          - name: ghr
+            src: ghr_{{.Version}}_{{.OS}}_amd64/ghr
+        format: zip
+        overrides:
+          - goos: linux
+            format: tar.gz
+      - version_constraint: "true"
+        rosetta2: true
+        supported_envs:
+          - darwin
+          - amd64
+        asset: ghr_{{.Version}}_{{.OS}}_amd64.{{.Format}}
+        files:
+          - name: ghr
+            src: ghr_{{.Version}}_{{.OS}}_amd64/ghr
+        format: zip
+        overrides:
+          - goos: linux
+            format: tar.gz
+        github_artifact_attestations:
+          signer_workflow: tcnksm/ghr/.github/workflows/release-build.yaml
   - type: github_release
     repo_owner: tdewolff
     repo_name: minify
@@ -101674,6 +103728,39 @@ packages:
       - name: pg_restore
     version_constraint: "false"
     version_overrides:
+      - version_constraint: >-
+          semver(">=18.0.0, < 18.7.0") or
+          semver(">=16.0.0, < 16.16.0") or
+          semver(">=17.0.0, < 17.12.0") or
+          semver(">=15.0.0, < 15.20.0") or
+          semver("< 14.25.0")
+        asset: postgresql-{{.Version}}-{{.Arch}}-{{.OS}}.{{.Format}}
+        format: tar.gz
+        files:
+          - name: psql
+            src: postgresql-{{.Version}}-{{.Arch}}-{{.OS}}/bin/psql
+          - name: pg_dump
+            src: postgresql-{{.Version}}-{{.Arch}}-{{.OS}}/bin/pg_dump
+          - name: pg_dumpall
+            src: postgresql-{{.Version}}-{{.Arch}}-{{.OS}}/bin/pg_dumpall
+          - name: pg_restore
+            src: postgresql-{{.Version}}-{{.Arch}}-{{.OS}}/bin/pg_restore
+        windows_arm_emulation: true
+        replacements:
+          amd64: x86_64
+          arm64: aarch64
+          darwin: apple-darwin
+          linux: unknown-linux-gnu # https://github.com/aquaproj/aqua-registry/issues/34136
+          windows: pc-windows-msvc
+        overrides:
+          - goos: windows
+            checksum:
+              # Skip because the contents of the provided file cannot be handled
+              enabled: false
+        checksum:
+          type: github_release
+          asset: "{{.Asset}}.sha256"
+          algorithm: sha256
       - version_constraint: "true"
         asset: postgresql-{{.Version}}-{{.Arch}}-{{.OS}}.{{.Format}}
         format: tar.gz
@@ -101702,6 +103789,8 @@ packages:
           type: github_release
           asset: "{{.Asset}}.sha256"
           algorithm: sha256
+        github_artifact_attestations:
+          signer_workflow: theseus-rs/postgresql-binaries/.github/workflows/build.yml
   - type: github_release
     repo_owner: thestormforge
     repo_name: optimize-controller
@@ -101981,7 +104070,7 @@ packages:
     version_overrides:
       - version_constraint: semver("<= 0.2.0")
         no_asset: true
-      - version_constraint: "true"
+      - version_constraint: semver("<= 0.5.12")
         asset: kestrel-nvr-{{.Version}}-{{.OS}}-{{.Arch}}.{{.Format}}
         format: zip
         windows_arm_emulation: true
@@ -101993,6 +104082,41 @@ packages:
           algorithm: sha256
         github_artifact_attestations:
           signer_workflow: timmo001/kestrel/.github/workflows/desktop.yml
+        files:
+          - name: kestrel
+            src: kestrel-nvr-{{.Version}}-{{.OS}}-{{.Arch}}/bin/kestrel.cmd
+        overrides:
+          - goos: linux
+            format: tar.gz
+            replacements:
+              arm64: aarch64
+            files:
+              - name: kestrel
+                src: kestrel-nvr-{{.Version}}-{{.OS}}-{{.Arch}}/bin/kestrel
+        supported_envs:
+          - linux
+          - windows/amd64
+      - version_constraint: "true"
+        asset: kestrel-nvr-{{.Version}}-{{.OS}}-{{.Arch}}.{{.Format}}
+        format: zip
+        windows_arm_emulation: true
+        replacements:
+          amd64: x86_64
+        checksum:
+          type: github_release
+          asset: SHA256SUMS
+          algorithm: sha256
+          cosign:
+            bundle:
+              type: github_release
+              asset: kestrel-nvr-{{trimV .Version}}.sigstore.json
+            opts:
+              - --certificate-identity
+              - https://github.com/timmo001/kestrel/.github/workflows/build.yml@refs/tags/{{.Version}}
+              - --certificate-oidc-issuer
+              - https://token.actions.githubusercontent.com
+        github_artifact_attestations:
+          signer_workflow: timmo001/kestrel/.github/workflows/build.yml
         files:
           - name: kestrel
             src: kestrel-nvr-{{.Version}}-{{.OS}}-{{.Arch}}/bin/kestrel.cmd
@@ -102202,6 +104326,18 @@ packages:
     version_overrides:
       - version_constraint: semver("< 3.20.0")
         no_asset: true
+      - version_constraint: semver("< 3.22.0")
+        asset: outskirts-{{.Version}}-macos-arm64.tar.gz
+        format: tar.gz
+        files:
+          - name: outskirts
+            src: outskirts-{{.Version}}-macos-arm64/outskirts
+        checksum:
+          type: github_release
+          asset: outskirts-{{.Version}}-macos-arm64.tar.gz.sha256
+          algorithm: sha256
+        supported_envs:
+          - darwin/arm64
       - version_constraint: "true"
         asset: outskirts-{{.Version}}-macos-arm64.tar.gz
         format: tar.gz
@@ -102214,6 +104350,8 @@ packages:
           algorithm: sha256
         supported_envs:
           - darwin/arm64
+        github_artifact_attestations:
+          signer_workflow: tiny-earth-moon/outskirts/.github/workflows/bottle.yml
   - type: github_release
     repo_owner: tinygo-org
     repo_name: tinygo
@@ -104832,6 +106970,35 @@ packages:
         overrides:
           - goos: windows
             format: zip
+      - version_constraint: semver("<= 1.25.16")
+        asset: kubefwd_{{.OS}}_{{.Arch}}.{{.Format}}
+        format: tar.gz
+        windows_arm_emulation: true
+        replacements:
+          amd64: x86_64
+          darwin: Darwin
+          linux: Linux
+          windows: Windows
+        checksum:
+          type: github_release
+          asset: kubefwd_checksums.txt
+          algorithm: sha256
+          cosign:
+            bundle:
+              type: github_release
+              asset: kubefwd_checksums.txt.sigstore.json
+            opts:
+              - --certificate-identity
+              - https://github.com/txn2/kubefwd/.github/workflows/release.yml@refs/tags/{{.Version}}
+              - --certificate-oidc-issuer
+              - https://token.actions.githubusercontent.com
+              - --certificate-github-workflow-repository
+              - txn2/kubefwd
+              - --certificate-github-workflow-ref
+              - refs/tags/{{.Version}}
+        overrides:
+          - goos: windows
+            format: zip
       - version_constraint: "true"
         asset: kubefwd_{{.OS}}_{{.Arch}}.{{.Format}}
         format: tar.gz
@@ -104861,6 +107028,8 @@ packages:
         overrides:
           - goos: windows
             format: zip
+        github_artifact_attestations:
+          signer_workflow: txn2/kubefwd/.github/workflows/release.yml
   - type: github_release
     repo_owner: typst
     repo_name: typst
@@ -105537,6 +107706,8 @@ packages:
         overrides:
           - goos: windows
             format: zip
+        github_artifact_attestations:
+          signer_workflow: utkuozdemir/pv-migrate/.github/workflows/release.yml
   - type: github_release
     repo_owner: uutils
     repo_name: coreutils
@@ -106803,6 +108974,19 @@ packages:
         supported_envs:
           - darwin
           - windows
+      - version_constraint: semver("<= 1.0.1")
+        asset: agent-desktop-{{.Version}}-{{.Arch}}-{{.OS}}.{{.Format}}
+        format: tar.gz
+        replacements:
+          amd64: x86_64
+          arm64: aarch64
+          darwin: apple-darwin
+          linux: unknown-linux-gnu
+          windows: pc-windows-msvc
+        checksum:
+          type: github_release
+          asset: checksums.txt
+          algorithm: sha256
       - version_constraint: "true"
         asset: agent-desktop-{{.Version}}-{{.Arch}}-{{.OS}}.{{.Format}}
         format: tar.gz
@@ -106816,6 +109000,8 @@ packages:
           type: github_release
           asset: checksums.txt
           algorithm: sha256
+        github_artifact_attestations:
+          signer_workflow: vercel-labs/agent-desktop/.github/workflows/release.yml
   - type: github_release
     repo_owner: version-fox
     repo_name: vfox
@@ -109445,26 +111631,54 @@ packages:
   - type: github_release
     repo_owner: x-motemen
     repo_name: ghq
-    asset: ghq_{{.OS}}_{{.Arch}}.zip
     description: Remote repository management made easy
-    files:
-      - name: ghq
-        src: ghq_{{.OS}}_{{.Arch}}/ghq
-    version_constraint: semver(">= 1.3.0")
+    version_constraint: "false"
     version_overrides:
-      - version_constraint: "true"
+      - version_constraint: semver("< 1.3.0")
+        asset: ghq_{{.OS}}_{{.Arch}}.zip
+        files:
+          - name: ghq
+            src: ghq_{{.OS}}_{{.Arch}}/ghq
         supported_envs:
           - amd64
           - darwin
         rosetta2: true
-    checksum:
-      type: github_release
-      asset: SHASUMS
-      file_format: regexp
-      algorithm: sha1
-      pattern:
-        checksum: ^(\b[A-Fa-f0-9]{40}\b)
-        file: "^\\b[A-Fa-f0-9]{40}\\b\\s+(\\S+)$"
+        checksum:
+          type: github_release
+          asset: SHASUMS
+          file_format: regexp
+          algorithm: sha1
+          pattern:
+            checksum: ^(\b[A-Fa-f0-9]{40}\b)
+            file: "^\\b[A-Fa-f0-9]{40}\\b\\s+(\\S+)$"
+      - version_constraint: semver("< 1.11.1")
+        asset: ghq_{{.OS}}_{{.Arch}}.zip
+        files:
+          - name: ghq
+            src: ghq_{{.OS}}_{{.Arch}}/ghq
+        checksum:
+          type: github_release
+          asset: SHASUMS
+          file_format: regexp
+          algorithm: sha1
+          pattern:
+            checksum: ^(\b[A-Fa-f0-9]{40}\b)
+            file: "^\\b[A-Fa-f0-9]{40}\\b\\s+(\\S+)$"
+      - version_constraint: "true"
+        asset: ghq_{{.OS}}_{{.Arch}}.zip
+        files:
+          - name: ghq
+            src: ghq_{{.OS}}_{{.Arch}}/ghq
+        checksum:
+          type: github_release
+          asset: SHASUMS
+          file_format: regexp
+          algorithm: sha1
+          pattern:
+            checksum: ^(\b[A-Fa-f0-9]{40}\b)
+            file: "^\\b[A-Fa-f0-9]{40}\\b\\s+(\\S+)$"
+        github_artifact_attestations:
+          signer_workflow: x-motemen/ghq/.github/workflows/release-build.yaml
   - type: github_release
     repo_owner: x-motemen
     repo_name: gobump
@@ -111138,6 +113352,16 @@ packages:
         supported_envs:
           - linux
           - darwin
+      - version_constraint: semver("< 0.9.0")
+        asset: tcpulse_{{trimV .Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
+        format: tar.gz
+        checksum:
+          type: github_release
+          asset: tcpulse_{{trimV .Version}}_checksums.txt
+          algorithm: sha256
+        supported_envs:
+          - linux
+          - darwin
       - version_constraint: "true"
         asset: tcpulse_{{trimV .Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
         format: tar.gz
@@ -111148,6 +113372,8 @@ packages:
         supported_envs:
           - linux
           - darwin
+        github_artifact_attestations:
+          signer_workflow: yuuki/tcpulse/.github/workflows/release.yml
   - type: github_release
     repo_owner: yuyaban
     repo_name: gitlab-comment
@@ -111240,6 +113466,23 @@ packages:
               linux: unknown-linux-gnu
           - goos: windows
             format: zip
+      - version_constraint: semver("<= 3.11.4")
+        asset: lean-ctx-{{.Arch}}-{{.OS}}.{{.Format}}
+        format: tar.gz
+        windows_arm_emulation: true
+        replacements:
+          amd64: x86_64
+          arm64: aarch64
+          darwin: apple-darwin
+          linux: unknown-linux-musl
+          windows: pc-windows-msvc
+        checksum:
+          type: github_release
+          asset: SHA256SUMS
+          algorithm: sha256
+        overrides:
+          - goos: windows
+            format: zip
       - version_constraint: "true"
         asset: lean-ctx-{{.Arch}}-{{.OS}}.{{.Format}}
         format: tar.gz
@@ -111257,6 +113500,8 @@ packages:
         overrides:
           - goos: windows
             format: zip
+        github_artifact_attestations:
+          signer_workflow: yvgude/lean-ctx/.github/workflows/release.yml
   - type: github_release
     repo_owner: zaghaghi
     repo_name: openapi-tui
@@ -112047,6 +114292,29 @@ packages:
         supported_envs:
           - linux
           - darwin/arm64
+      - version_constraint: semver("<= 2.12.0")
+        asset: zwasm-{{.OS}}-{{.Arch}}.{{.Format}}
+        format: tar.gz
+        windows_arm_emulation: true
+        replacements:
+          amd64: x86_64
+          arm64: aarch64
+          darwin: macos
+        checksum:
+          type: github_release
+          asset: SHA256SUMS
+          algorithm: sha256
+        overrides:
+          - goos: darwin
+            replacements:
+              amd64: amd64
+          - goos: windows
+            format: zip
+            replacements: {}
+        supported_envs:
+          - linux
+          - darwin/arm64
+          - windows/amd64
       - version_constraint: "true"
         asset: zwasm-{{.OS}}-{{.Arch}}.{{.Format}}
         format: tar.gz
@@ -112070,6 +114338,8 @@ packages:
           - linux
           - darwin/arm64
           - windows/amd64
+        github_artifact_attestations:
+          signer_workflow: zwasm/zwasm/.github/workflows/release.yml
   - type: github_release
     repo_owner: zyedidia
     repo_name: eget
