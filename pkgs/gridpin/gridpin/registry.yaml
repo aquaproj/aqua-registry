@@ -1,0 +1,94 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/aquaproj/aqua/main/json-schema/registry.json
+packages:
+  - type: github_release
+    repo_owner: gridpin
+    repo_name: gridpin
+    description: "Offline geocoder: a country in a file. Forward and reverse geocoding with Python, CLI, DuckDB and an MCP server for AI agents. No server, no API key"
+    version_constraint: "false"
+    version_overrides:
+      - version_constraint: semver("<= 0.5.0")
+        asset: gridpin_ext-{{.OS}}_{{.Arch}}.{{.Format}}
+        format: zip
+        windows_arm_emulation: true
+        replacements:
+          darwin: apple-darwin
+          windows: pc-windows-msvc
+        checksum:
+          type: github_release
+          asset: SHA256SUMS
+          algorithm: sha256
+        overrides:
+          - goos: darwin
+            format: tar.gz
+            asset: gridpin-{{.Arch}}-{{.OS}}.{{.Format}}
+            replacements:
+              arm64: aarch64
+          - goos: windows
+            asset: gridpin-{{.Arch}}-{{.OS}}.{{.Format}}
+            replacements:
+              amd64: x86_64
+        supported_envs:
+          - linux/amd64
+          - darwin/arm64
+          - windows/amd64
+      - version_constraint: semver("<= 0.8.0")
+        asset: gridpin_ext-{{.OS}}_{{.Arch}}.{{.Format}}
+        format: zip
+        windows_arm_emulation: true
+        replacements:
+          amd64: x86_64
+          arm64: aarch64
+          windows: pc-windows-msvc
+        checksum:
+          type: github_release
+          asset: SHA256SUMS
+          algorithm: sha256
+        overrides:
+          - goos: linux
+            goarch: amd64
+            replacements:
+              amd64: amd64
+          - goos: linux
+            goarch: arm64
+            format: raw
+            asset: gridpin-{{trimV .Version}}-cp39-abi3-many{{.OS}}_2_17_{{.Arch}}.manylinux2014_aarch64.whl
+          - goos: darwin
+            goarch: amd64
+            format: raw
+            asset: gridpin-{{trimV .Version}}-cp39-abi3-{{.OS}}_10_12_{{.Arch}}.whl
+            replacements:
+              darwin: macosx
+          - goos: darwin
+            goarch: arm64
+            format: tar.gz
+            asset: gridpin-{{.Arch}}-{{.OS}}.{{.Format}}
+            replacements:
+              darwin: apple-darwin
+          - goos: windows
+            asset: gridpin-{{.Arch}}-{{.OS}}.{{.Format}}
+      - version_constraint: "true"
+        asset: gridpin-{{.Arch}}-{{.OS}}.{{.Format}}
+        format: tar.gz
+        windows_arm_emulation: true
+        replacements:
+          amd64: x86_64
+          arm64: aarch64
+          linux: unknown-linux-musl
+          windows: pc-windows-msvc
+        checksum:
+          type: github_release
+          asset: SHA256SUMS
+          algorithm: sha256
+        overrides:
+          - goos: darwin
+            goarch: amd64
+            format: raw
+            asset: gridpin-{{trimV .Version}}-cp39-abi3-{{.OS}}_10_12_{{.Arch}}.whl
+            replacements:
+              darwin: macosx
+          - goos: darwin
+            goarch: arm64
+            replacements:
+              darwin: apple-darwin
+          - goos: windows
+            format: zip
