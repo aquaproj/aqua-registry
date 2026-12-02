@@ -53097,16 +53097,34 @@ packages:
     description: A standalone JSON processing tool written in H0
     version_constraint: "false"
     version_overrides:
-      - version_constraint: "true"
+      - version_constraint: semver("<= 0.1.0")
         asset: h0-jq-{{.OS}}-{{.Arch}}
         format: raw
-        windows_arm_emulation: true
         replacements:
           amd64: x64
         checksum:
           type: github_release
           asset: SHA256SUMS.txt
           algorithm: sha256
+          file_format: regexp
+          pattern:
+            checksum: ^([A-Fa-f0-9]{64})
+            file: '^[A-Fa-f0-9]{64}\s+(\S+)$'
+        supported_envs:
+          - linux/amd64
+      - version_constraint: "true"
+        asset: h0-jq-{{.OS}}-{{.Arch}}
+        format: raw
+        replacements:
+          amd64: x64
+        checksum:
+          type: github_release
+          asset: SHA256SUMS.txt
+          algorithm: sha256
+          file_format: regexp
+          pattern:
+            checksum: ^([A-Fa-f0-9]{64})
+            file: '^[A-Fa-f0-9]{64}\s+(\S+)$'
         supported_envs:
           - linux/amd64
           - windows/amd64
