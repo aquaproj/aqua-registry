@@ -113700,6 +113700,36 @@ packages:
         overrides:
           - goos: windows
             format: zip
+  - type: github_release
+    repo_owner: zeropier
+    repo_name: witforge
+    description: WIT-first contract compiler for Rust, protobuf, JSON Schema, TypeScript, Python, Go, Java, and C#
+    version_constraint: "false"
+    version_overrides:
+      - version_constraint: semver("< 0.12.0")
+        no_asset: true
+      - version_constraint: "true"
+        asset: witforge-{{trimV .Version}}-{{.Arch}}-{{.OS}}.tar.gz
+        format: tar.gz
+        replacements:
+          amd64: x86_64
+          arm64: aarch64
+          darwin: apple-darwin
+          linux: unknown-linux-musl
+          windows: pc-windows-msvc
+        supported_envs:
+          - darwin
+          - linux
+          - windows/amd64
+        files:
+          - name: witforge
+        checksum:
+          type: github_release
+          asset: "{{.Asset}}.sha256"
+          algorithm: sha256
+        github_artifact_attestations:
+          enabled: true
+          signer_workflow: zeropier/witforge/.github/workflows/release.yml
   - type: http
     repo_owner: ziglang
     repo_name: zig
