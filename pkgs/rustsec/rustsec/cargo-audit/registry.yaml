@@ -10,7 +10,7 @@ packages:
     version_overrides:
       - version_constraint: Version == "0.17.1"
         no_asset: true
-      - version_constraint: "true"
+      - version_constraint: semver("<= 0.22.0")
         asset: cargo-audit-{{.Arch}}-{{.OS}}-v{{.SemVer}}.{{.Format}}
         format: tgz
         rosetta2: true
@@ -20,6 +20,30 @@ packages:
             src: cargo-audit-{{.Arch}}-{{.OS}}-v{{.SemVer}}/cargo-audit
         replacements:
           amd64: x86_64
+          darwin: apple-darwin
+          windows: pc-windows-msvc
+        overrides:
+          - goos: linux
+            goarch: amd64
+            replacements:
+              linux: unknown-linux-musl
+          - goos: linux
+            goarch: arm64
+            replacements:
+              arm64: aarch64
+              linux: unknown-linux-gnu
+          - goos: windows
+            format: zip
+      - version_constraint: "true"
+        asset: cargo-audit-{{.Arch}}-{{.OS}}-v{{.SemVer}}.{{.Format}}
+        format: tgz
+        windows_arm_emulation: true
+        files:
+          - name: cargo-audit
+            src: cargo-audit-{{.Arch}}-{{.OS}}-v{{.SemVer}}/cargo-audit
+        replacements:
+          amd64: x86_64
+          arm64: aarch64
           darwin: apple-darwin
           windows: pc-windows-msvc
         overrides:
