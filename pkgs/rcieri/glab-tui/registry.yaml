@@ -1,0 +1,23 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/aquaproj/aqua/main/json-schema/registry.json
+packages:
+  - type: github_release
+    repo_owner: rcieri
+    repo_name: glab-tui
+    description: A terminal user interface for GitLab and GitHub
+    asset: glab-tui-{{.OS}}-{{.Arch}}.{{.Format}}
+    format: tar.gz
+    replacements:
+      darwin: macos
+    overrides:
+      - goos: linux
+        asset: glab-tui-{{.OS}}-{{.Arch}}-musl.{{.Format}}
+      - goos: windows
+        format: zip
+    supported_envs:
+      - linux
+      - darwin
+      - windows/amd64
+    checksum:
+      type: github_release
+      asset: "{{.Asset}}.sha256"
+      algorithm: sha256
