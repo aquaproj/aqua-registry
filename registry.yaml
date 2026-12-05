@@ -49174,7 +49174,7 @@ packages:
                 src: Godot.app/Contents/MacOS/Godot
           - goos: windows
             asset: Godot_v{{.Version}}_{{.OS}}.exe.{{.Format}}
-      - version_constraint: "true"
+      - version_constraint: semver("< 4.8-stable")
         asset: Godot_v{{.Version}}_{{.OS}}.{{.Arch}}.{{.Format}}
         format: zip
         files:
@@ -49192,6 +49192,32 @@ packages:
               amd64: x86_64
           - goos: darwin
             asset: Godot_v{{.Version}}_{{.OS}}.universal.{{.Format}}
+            files:
+              - name: godot
+                src: Godot.app/Contents/MacOS/Godot
+          - goos: windows
+            goarch: amd64
+            asset: Godot_v{{.Version}}_{{.OS}}.exe.{{.Format}}
+            replacements:
+              windows: win64
+          - goos: windows
+            goarch: arm64
+            asset: Godot_v{{.Version}}_{{.OS}}_{{.Arch}}.exe.{{.Format}}
+      - version_constraint: "true"
+        asset: Godot_v{{.Version}}_{{.OS}}.{{.Arch}}.{{.Format}}
+        format: zip
+        files:
+          - name: godot
+            src: "{{.AssetWithoutExt}}"
+        replacements:
+          amd64: x86_64
+          darwin: macos
+        checksum:
+          type: github_release
+          asset: SHA512-SUMS.txt
+          algorithm: sha512
+        overrides:
+          - goos: darwin
             files:
               - name: godot
                 src: Godot.app/Contents/MacOS/Godot
