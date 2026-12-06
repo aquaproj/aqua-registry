@@ -56091,6 +56091,34 @@ packages:
           - goos: windows
             format: zip
   - type: github_release
+    repo_owner: immanuwell
+    repo_name: dockerfile-roast
+    description: Opinionated Dockerfile linter
+    files:
+      - name: droast
+    version_constraint: "false"
+    version_overrides:
+      - version_constraint: "true"
+        asset: droast-{{.OS}}-{{.Arch}}
+        format: raw
+        windows_arm_emulation: true
+        replacements:
+          amd64: x86_64
+          darwin: macos
+        overrides:
+          - goos: windows
+            asset: droast-{{.OS}}-{{.Arch}}.exe
+        checksum:
+          type: github_release
+          asset: sha256sums.txt
+          algorithm: sha256
+        supported_envs:
+          - linux/amd64
+          - linux/arm64
+          - darwin/amd64
+          - darwin/arm64
+          - windows/amd64
+  - type: github_release
     repo_owner: imuxin
     repo_name: kubectl-watch
     description: A kubectl plugin to provide a pretty delta change view of being watched kubernetes resources
