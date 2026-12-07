@@ -1,0 +1,23 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/aquaproj/aqua/main/json-schema/registry.json
+packages:
+  - type: github_release
+    repo_owner: easyp-tech
+    repo_name: easyp
+    description: "Protocol Buffers CLI: lint, breaking-change detection, code generation and package management"
+    files:
+      - name: easyp
+      - name: easyp-mcp
+    version_constraint: "false"
+    version_overrides:
+      - version_constraint: semver("<= 0.7.0")
+        no_asset: true
+      - version_constraint: "true"
+        asset: easyp-{{trimV .Version}}-{{.OS}}-{{.Arch}}.{{.Format}}
+        format: tar.gz
+        checksum:
+          type: github_release
+          asset: easyp-{{trimV .Version}}-checksums.txt
+          algorithm: sha256
+        overrides:
+          - goos: windows
+            format: zip
