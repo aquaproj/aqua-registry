@@ -76944,6 +76944,32 @@ packages:
         supported_envs:
           - linux/amd64
   - type: github_release
+    repo_owner: netbirdio
+    repo_name: netbird
+    description: NetBird securely connects people, machines and AI agents across any network with one identity-based Zero Trust platform. Powered by peer-to-peer WireGuard
+    version_filter: not (Version matches "-")
+    files:
+      - name: netbird
+    version_constraint: "false"
+    version_overrides:
+      - version_constraint: semver("<= 0.5.1")
+        no_asset: true
+      - version_constraint: semver("<= 0.53.0")
+        asset: netbird_{{trimV .Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
+        format: tar.gz
+        windows_arm_emulation: true
+        checksum:
+          type: github_release
+          asset: netbird_{{trimV .Version}}_checksums.txt
+          algorithm: sha256
+      - version_constraint: "true"
+        asset: netbird_{{trimV .Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
+        format: tar.gz
+        checksum:
+          type: github_release
+          asset: netbird_{{trimV .Version}}_checksums.txt
+          algorithm: sha256
+  - type: github_release
     repo_owner: newrelic
     repo_name: newrelic-cli
     description: The New Relic Command Line Interface
