@@ -3302,6 +3302,30 @@ packages:
         github_artifact_attestations:
           signer_workflow: Epistates/treemd/.github/workflows/release.yml
   - type: github_release
+    repo_owner: EuroZig
+    repo_name: git-native-issuez
+    description: "Sane issue tracking for humans (and agents), stored in git: a drop-in git-issue command, a terminal UI, an MCP server for coding agents and a Zig library"
+    files:
+      - name: git-issue
+        src: "{{.AssetWithoutExt}}/bin/git-issue"
+    version_constraint: "false"
+    version_overrides:
+      - version_constraint: "true"
+        asset: git-native-issuez-{{trimV .Version}}-full-{{.Arch}}-{{.OS}}.{{.Format}}
+        format: tar.gz
+        windows_arm_emulation: true
+        replacements:
+          amd64: x86_64
+          arm64: aarch64
+          darwin: macos
+        checksum:
+          type: github_release
+          asset: SHA256SUMS
+          algorithm: sha256
+        overrides:
+          - goos: windows
+            format: zip
+  - type: github_release
     repo_owner: F1bonacc1
     repo_name: process-compose
     description: Process Compose is a simple and flexible scheduler and orchestrator to manage non-containerized applications
