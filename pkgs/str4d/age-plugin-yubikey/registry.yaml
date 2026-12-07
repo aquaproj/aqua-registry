@@ -4,10 +4,10 @@ packages:
     repo_owner: str4d
     repo_name: age-plugin-yubikey
     description: YubiKey plugin for age
-    version_constraint: "false"
     files:
       - name: age-plugin-yubikey
         src: age-plugin-yubikey/age-plugin-yubikey
+    version_constraint: "false"
     version_overrides:
       - version_constraint: Version == "v0.5.0"
         asset: age-plugin-yubikey-{{.Version}}-{{.Arch}}-{{.OS}}.{{.Format}}
@@ -21,6 +21,18 @@ packages:
         supported_envs:
           - linux/amd64
           - darwin/arm64
+          - windows/amd64
+      - version_constraint: Version == "v0.5.1"
+        asset: age-plugin-yubikey-{{.Version}}-{{.Arch}}-{{.OS}}.{{.Format}}
+        format: zip
+        windows_arm_emulation: true
+        replacements:
+          amd64: x86_64
+        overrides:
+          - goos: darwin
+            format: tar.gz
+        supported_envs:
+          - darwin
           - windows/amd64
       - version_constraint: semver("<= 0.3.0")
         asset: age-plugin-yubikey-{{.Version}}-{{.Arch}}-{{.OS}}.{{.Format}}
@@ -36,19 +48,7 @@ packages:
           - darwin
           - windows
           - amd64
-      - version_constraint: Version == "v0.5.1"
-        asset: age-plugin-yubikey-{{.Version}}-{{.Arch}}-{{.OS}}.{{.Format}}
-        format: zip
-        windows_arm_emulation: true
-        replacements:
-          amd64: x86_64
-        overrides:
-          - goos: darwin
-            format: tar.gz
-        supported_envs:
-          - darwin
-          - windows/amd64
-      - version_constraint: "true"
+      - version_constraint: semver("<= 0.4.0")
         asset: age-plugin-yubikey-{{.Version}}-{{.Arch}}-{{.OS}}.{{.Format}}
         format: tar.gz
         windows_arm_emulation: true
@@ -61,3 +61,11 @@ packages:
           - darwin
           - windows
           - amd64
+      - version_constraint: "true"
+        asset: age-plugin-yubikey-{{.Version}}-{{.Arch}}-{{.OS}}.{{.Format}}
+        format: tar.gz
+        replacements:
+          amd64: x86_64
+        overrides:
+          - goos: windows
+            format: zip
