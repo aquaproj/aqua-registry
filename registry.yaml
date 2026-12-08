@@ -18637,28 +18637,37 @@ packages:
     files:
       - name: argo
         src: argo-{{.OS}}-{{.Arch}}
-    version_constraint: semver(">= 3.4.4")
-    checksum:
-      type: github_release
-      asset: argo-workflows-cli-checksums.txt
-      algorithm: sha256
-      # TODO enable cosign https://github.com/argoproj/argo-workflows/discussions/12828
-      # cosign:
-      #   opts:
-      #     - --certificate-identity-regexp
-      #     - "https://github\\.com/argoproj/argo-workflows/\\.github/workflows/release\\.yaml@.*"
-      #     - --certificate-oidc-issuer
-      #     - "https://token.actions.githubusercontent.com"
-      #     - --signature
-      #     - https://github.com/argoproj/argo-workflows/releases/download/{{.Version}}/argo-workflows-cli-checksums.sig
-      #     - --key
-      #     - https://github.com/argoproj/argo-workflows/releases/download/{{.Version}}/argo-workflows-cosign.pub
+    version_constraint: "false"
     version_overrides:
-      - version_constraint: "true"
+      - version_constraint: semver("< 3.4.4")
         checksum:
           type: github_release
           asset: "{{.Asset}}.sha256"
           algorithm: sha256
+      - version_constraint: semver("< 3.5.6")
+        checksum:
+          type: github_release
+          asset: argo-workflows-cli-checksums.txt
+          algorithm: sha256
+          cosign:
+            opts:
+              - --key
+              - https://github.com/argoproj/argo-workflows/releases/download/{{.Version}}/argo-workflows-cosign.pub
+              - --signature
+              - https://github.com/argoproj/argo-workflows/releases/download/{{.Version}}/argo-workflows-cli-checksums.sig
+              # https://github.com/argoproj/argo-workflows/discussions/12828#discussioncomment-9015367
+              - --insecure-ignore-tlog
+      - version_constraint: "true"
+        checksum:
+          type: github_release
+          asset: argo-workflows-cli-checksums.txt
+          algorithm: sha256
+          cosign:
+            opts:
+              - --key
+              - https://github.com/argoproj/argo-workflows/releases/download/{{.Version}}/argo-workflows-cosign.pub
+              - --signature
+              - https://github.com/argoproj/argo-workflows/releases/download/{{.Version}}/argo-workflows-cli-checksums.sig
   - type: http
     repo_owner: ariga
     repo_name: atlas
