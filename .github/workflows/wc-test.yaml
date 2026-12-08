@@ -1,6 +1,9 @@
 ---
 name: wc-test
 on: workflow_call
+defaults:
+  run:
+    shell: bash
 env:
   AQUA_LOG_COLOR: always
 jobs:
@@ -28,7 +31,6 @@ jobs:
           AQUA_GITHUB_TOKEN: ${{github.token}}
 
       - name: Run ci-info and update environment variables
-        shell: bash
         run: aqua exec -- ci-info run | sed -E "s/^export //" >> "$GITHUB_ENV"
         env:
           AQUA_CONFIG: aqua/ci-info.yaml
@@ -165,6 +167,10 @@ jobs:
     needs: [list]
     runs-on: ${{ matrix.env.runs-on }}
     timeout-minutes: 20
+    defaults:
+      run:
+        # bash isn't installed in the alpine image until `apk add bash`
+        shell: sh
     permissions:
       contents: read
     container:
