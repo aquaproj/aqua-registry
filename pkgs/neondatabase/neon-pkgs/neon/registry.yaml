@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/aquaproj/aqua/main/json-schema/registry.json
+packages:
+  - name: neondatabase/neon-pkgs/neon
+    type: github_release
+    repo_owner: neondatabase
+    repo_name: neon-pkgs
+    description: Neon CLI for managing Neon Serverless Postgres
+    files:
+      - name: neon
+    version_constraint: "false"
+    version_overrides:
+      - version_constraint: Version == "0.0.2"
+        no_asset: true
+      - version_constraint: Version startsWith "neonctl@"
+        version_prefix: neonctl@
+        asset: neonctl-{{.OS}}-{{.Arch}}
+        format: raw
+        rosetta2: true
+        windows_arm_emulation: true
+        replacements:
+          amd64: x64
+          darwin: macos
+          windows: win
+      - version_constraint: "true"
+        version_prefix: neon@
+        asset: neon-{{.OS}}-{{.Arch}}
+        format: raw
+        rosetta2: true
+        windows_arm_emulation: true
+        replacements:
+          amd64: x64
+          darwin: macos
+          windows: win
