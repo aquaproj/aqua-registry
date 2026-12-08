@@ -28,9 +28,11 @@ jobs:
           AQUA_GITHUB_TOKEN: ${{github.token}}
 
       - name: Run ci-info and update environment variables
+        shell: bash
         run: aqua exec -- ci-info run | sed -E "s/^export //" >> "$GITHUB_ENV"
         env:
           AQUA_CONFIG: aqua/ci-info.yaml
+          GITHUB_TOKEN: ${{github.token}}
 
       - name: Update aqua/test.yaml
         id: changed
