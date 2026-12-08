@@ -68823,6 +68823,28 @@ packages:
         supported_envs:
           - linux
   - type: github_release
+    repo_owner: libracoder
+    repo_name: kiri-forge
+    description: Daemonless OCI image builder that builds Dockerfiles as a single binary
+    version_constraint: "false"
+    version_overrides:
+      - version_constraint: "true"
+        asset: kiri-forge-{{trimV .Version}}-{{.OS}}-{{.Arch}}.{{.Format}}
+        format: tar.gz
+        replacements:
+          amd64: x86_64
+        checksum:
+          type: github_release
+          asset: SHA256SUMS
+          algorithm: sha256
+        overrides:
+          - goos: linux
+            replacements:
+              arm64: aarch64
+        supported_envs:
+          - linux
+          - darwin
+  - type: github_release
     repo_owner: librespeed
     repo_name: speedtest-cli
     asset: librespeed-cli_{{trimV .Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
