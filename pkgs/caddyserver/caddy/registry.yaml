@@ -18,6 +18,19 @@ packages:
           type: github_release
           asset: caddy_{{trimV .Version}}_checksums.txt
           algorithm: sha512
+      # v2.6.0-beta.3 has no certificate (.pem) for the Cosign signature
+      - version_constraint: Version == "v2.6.0-beta.3"
+        asset: caddy_{{trimV .Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
+        format: tar.gz
+        replacements:
+          darwin: mac
+        overrides:
+          - goos: windows
+            format: zip
+        checksum:
+          type: github_release
+          asset: caddy_{{trimV .Version}}_checksums.txt
+          algorithm: sha512
       - version_constraint: "true"
         asset: caddy_{{trimV .Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
         format: tar.gz

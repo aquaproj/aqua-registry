@@ -7,6 +7,28 @@ packages:
     version_filter: semver(">= 0.18.0")
     version_constraint: "false"
     version_overrides:
+      # Releases up to v0.10.0 have no assets
+      - version_constraint: semver("<= 0.10.0")
+        no_asset: true
+      # Releases up to v0.15.0 have no Cosign signature (checksums.txt.sigstore.json)
+      - version_constraint: semver("<= 0.15.0")
+        asset: godfish_{{trimV .Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
+        format: tar.gz
+        supported_envs:
+          - darwin
+          - linux
+          - windows
+        # The commands were renamed in v0.16.0 (godfish_cassandra to godfish-cassandra), and godfish was added
+        files:
+          - name: godfish_cassandra
+          - name: godfish_mysql
+          - name: godfish_postgres
+          - name: godfish_sqlite3
+          - name: godfish_sqlserver
+        checksum:
+          type: github_release
+          asset: checksums.txt
+          algorithm: sha256
       - version_constraint: "true"
         asset: godfish_{{trimV .Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
         format: tar.gz

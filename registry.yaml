@@ -26782,6 +26782,19 @@ packages:
           type: github_release
           asset: caddy_{{trimV .Version}}_checksums.txt
           algorithm: sha512
+      # v2.6.0-beta.3 has no certificate (.pem) for the Cosign signature
+      - version_constraint: Version == "v2.6.0-beta.3"
+        asset: caddy_{{trimV .Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
+        format: tar.gz
+        replacements:
+          darwin: mac
+        overrides:
+          - goos: windows
+            format: zip
+        checksum:
+          type: github_release
+          asset: caddy_{{trimV .Version}}_checksums.txt
+          algorithm: sha512
       - version_constraint: "true"
         asset: caddy_{{trimV .Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
         format: tar.gz
@@ -28325,6 +28338,20 @@ packages:
     description: Build OCI images from APK packages directly without Dockerfile
     version_constraint: "false"
     version_overrides:
+      # Cosign can't verify the signatures up to v0.3.3 because their certificates are too old:
+      # "leaf certificate verification failed" or "certificate does not include required embedded SCT"
+      - version_constraint: semver("<= 0.3.3")
+        asset: apko_{{trimV .Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
+        files:
+          - name: apko
+            src: apko_{{trimV .Version}}_{{.OS}}_{{.Arch}}/apko
+        format: tar.gz
+        supported_envs:
+          - linux
+        checksum:
+          type: github_release
+          asset: checksums.txt
+          algorithm: sha256
       - version_constraint: semver("<= 0.4.0")
         asset: apko_{{trimV .Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
         files:
@@ -51422,6 +51449,78 @@ packages:
           type: github_release
           asset: checksums.txt
           algorithm: sha256
+        overrides:
+          - goos: windows
+            format: zip
+      # Cosign can't verify the signatures up to v2.15.1 because their certificates are too old: "leaf certificate verification failed"
+      - version_constraint: semver("<= 2.15.1")
+        asset: nfpm_{{trimV .Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
+        format: tar.gz
+        replacements:
+          amd64: x86_64
+          darwin: Darwin
+          linux: Linux
+          windows: Windows
+        checksum:
+          type: github_release
+          asset: checksums.txt
+          algorithm: sha256
+        overrides:
+          - goos: windows
+            format: zip
+      # Releases up to v2.18.1 were signed by the workflow build.yml
+      - version_constraint: semver("<= 2.18.1")
+        asset: nfpm_{{trimV .Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
+        format: tar.gz
+        replacements:
+          amd64: x86_64
+          darwin: Darwin
+          linux: Linux
+          windows: Windows
+        checksum:
+          type: github_release
+          asset: checksums.txt
+          algorithm: sha256
+          cosign:
+            opts:
+              - --certificate
+              - https://github.com/goreleaser/nfpm/releases/download/{{.Version}}/checksums.txt.pem
+              - --certificate-identity
+              - https://github.com/goreleaser/nfpm/.github/workflows/build.yml@refs/tags/{{.Version}}
+              - --certificate-oidc-issuer
+              - https://token.actions.githubusercontent.com
+              - --signature
+              - https://github.com/goreleaser/nfpm/releases/download/{{.Version}}/checksums.txt.sig
+              - --certificate-github-workflow-repository
+              - goreleaser/nfpm
+              - --certificate-github-workflow-ref
+              - refs/tags/{{.Version}}
+        overrides:
+          - goos: windows
+            format: zip
+      # These releases were signed by the maintainer, not by GitHub Actions
+      - version_constraint: Version in ["v2.19.0", "v2.25.1", "v2.27.0"]
+        asset: nfpm_{{trimV .Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
+        format: tar.gz
+        replacements:
+          amd64: x86_64
+          darwin: Darwin
+          linux: Linux
+          windows: Windows
+        checksum:
+          type: github_release
+          asset: checksums.txt
+          algorithm: sha256
+          cosign:
+            opts:
+              - --certificate
+              - https://github.com/goreleaser/nfpm/releases/download/{{.Version}}/checksums.txt.pem
+              - --certificate-identity
+              - carlos@becker.software
+              - --certificate-oidc-issuer
+              - https://github.com/login/oauth
+              - --signature
+              - https://github.com/goreleaser/nfpm/releases/download/{{.Version}}/checksums.txt.sig
         overrides:
           - goos: windows
             format: zip
@@ -81174,6 +81273,15 @@ packages:
     description: "Go Coverage in your terminal: a tool for exploring Go Coverage reports from the command line"
     version_constraint: "false"
     version_overrides:
+      # Cosign can't verify the signatures up to v0.5.1 because their certificates are too old:
+      # "leaf certificate verification failed" or "certificate does not include required embedded SCT"
+      - version_constraint: semver("<= 0.5.1")
+        asset: gocovsh_{{trimV .Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
+        format: tar.gz
+        checksum:
+          type: github_release
+          asset: checksums.txt
+          algorithm: sha256
       - version_constraint: "true"
         asset: gocovsh_{{trimV .Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
         format: tar.gz
@@ -86504,6 +86612,28 @@ packages:
     version_filter: semver(">= 0.18.0")
     version_constraint: "false"
     version_overrides:
+      # Releases up to v0.10.0 have no assets
+      - version_constraint: semver("<= 0.10.0")
+        no_asset: true
+      # Releases up to v0.15.0 have no Cosign signature (checksums.txt.sigstore.json)
+      - version_constraint: semver("<= 0.15.0")
+        asset: godfish_{{trimV .Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
+        format: tar.gz
+        supported_envs:
+          - darwin
+          - linux
+          - windows
+        # The commands were renamed in v0.16.0 (godfish_cassandra to godfish-cassandra), and godfish was added
+        files:
+          - name: godfish_cassandra
+          - name: godfish_mysql
+          - name: godfish_postgres
+          - name: godfish_sqlite3
+          - name: godfish_sqlserver
+        checksum:
+          type: github_release
+          asset: checksums.txt
+          algorithm: sha256
       - version_constraint: "true"
         asset: godfish_{{trimV .Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
         format: tar.gz
