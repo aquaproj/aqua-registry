@@ -106242,6 +106242,31 @@ packages:
           - goos: windows
             format: zip
   - type: github_release
+    repo_owner: trzsz
+    repo_name: tsshd
+    description: UDP-based SSH server with seamless roaming and auto-reconnect
+    files:
+      - name: tsshd
+    version_constraint: "false"
+    version_overrides:
+      - version_constraint: "true"
+        asset: tsshd_{{trimV .Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
+        files:
+          - name: tsshd
+            src: "{{.AssetWithoutExt}}/tsshd"
+        format: tar.gz
+        replacements:
+          amd64: x86_64
+          arm64: aarch64
+          darwin: macos
+        checksum:
+          type: github_release
+          asset: tsshd_{{trimV .Version}}_checksums.txt
+          algorithm: sha256
+        overrides:
+          - goos: windows
+            format: zip
+  - type: github_release
     repo_owner: tsenart
     repo_name: vegeta
     description: HTTP load testing tool and library. It's over 9000
