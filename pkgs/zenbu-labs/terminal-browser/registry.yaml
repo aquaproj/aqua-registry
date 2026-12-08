@@ -12,21 +12,13 @@ packages:
     version_overrides:
       - version_constraint: semver("<= 0.4.9")
         no_asset: true
-      - version_constraint: semver("<= 0.7.4")
-        asset: terminal-browser-{{.OS}}-{{.Arch}}.{{.Format}}
-        format: tar.gz
-        overrides:
-          - goos: linux
-            replacements:
-              amd64: x64
-        supported_envs:
-          - linux
-          - darwin/arm64
       - version_constraint: "true"
         asset: terminal-browser-{{.OS}}-{{.Arch}}.{{.Format}}
         format: tar.gz
         replacements:
           amd64: x64
+        # darwin is excluded because the app fails to launch when installed by aqua.
+        # aqua extracts AppleDouble (._*) entries in the archive as regular files, and they break the code signature of the app bundle.
+        # https://github.com/aquaproj/aqua/issues/5716
         supported_envs:
           - linux
-          - darwin
