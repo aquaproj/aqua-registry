@@ -6,12 +6,21 @@ packages:
     description: Fast, DAG-parallel, autonomous macOS update orchestrator with a unified Bubble Tea terminal shell
     version_constraint: "false"
     version_overrides:
-      - version_constraint: "true"
-        asset: macup-{{.Version}}-darwin-all.{{.Format}}
+      - version_constraint: Version == "v5.0.0"
+        asset: macup-{{.Version}}-{{.OS}}-{{.Arch}}.{{.Format}}
         format: tar.gz
-        supported_envs:
-          - darwin
         checksum:
           type: github_release
           asset: checksums.txt
           algorithm: sha256
+        supported_envs:
+          - darwin
+      - version_constraint: "true"
+        asset: macup-{{.Version}}-{{.OS}}-all.{{.Format}}
+        format: tar.gz
+        checksum:
+          type: github_release
+          asset: checksums.txt
+          algorithm: sha256
+        supported_envs:
+          - darwin
