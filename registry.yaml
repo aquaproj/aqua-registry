@@ -110568,6 +110568,110 @@ packages:
           - goos: windows
             format: zip
   - type: github_release
+    repo_owner: wait4x
+    repo_name: wait4x
+    description: Wait4X allows you to wait for a port or a service to enter the requested state
+    version_constraint: "false"
+    version_overrides:
+      - version_constraint: Version == "v0.1.0"
+        asset: wait4x-{{.OS}}-{{.Arch}}
+        format: raw
+        rosetta2: true
+        checksum:
+          type: github_release
+          asset: sha256sum.txt
+          algorithm: sha256
+        supported_envs:
+          - linux/amd64
+          - darwin
+      - version_constraint: Version == "v0.2.0"
+        asset: wait4x-{{.OS}}-{{.Arch}}
+        format: raw
+        rosetta2: true
+        windows_arm_emulation: true
+        complete_windows_ext: false
+        checksum:
+          type: github_release
+          asset: sha256sum.txt
+          algorithm: sha256
+        overrides:
+          - goos: linux
+            goarch: amd64
+            variants:
+              - key: libc
+                value: glibc
+          - goos: linux
+            goarch: amd64
+            asset: wait4x-{{.OS}}-musl-{{.Arch}}
+            variants:
+              - key: libc
+                value: musl
+        supported_envs:
+          - darwin
+          - windows
+          - amd64
+      - version_constraint: Version == "v2.3.0"
+        asset: wait4x-{{.OS}}-{{.Arch}}.{{.Format}}
+        format: tar.gz
+        checksum:
+          type: github_release
+          asset: "{{.Asset}}.sha256"
+          algorithm: sha256
+      - version_constraint: semver("<= 0.4.0")
+        asset: wait4x-{{.OS}}-{{.Arch}}
+        format: raw
+        rosetta2: true
+        windows_arm_emulation: true
+        complete_windows_ext: false
+        checksum:
+          type: github_release
+          asset: wait4x-{{.OS}}-{{.Arch}}.sha256sum
+          algorithm: sha256
+        overrides:
+          - goos: linux
+            goarch: amd64
+            variants:
+              - key: libc
+                value: glibc
+          - goos: linux
+            goarch: amd64
+            asset: wait4x-{{.OS}}-musl-{{.Arch}}
+            variants:
+              - key: libc
+                value: musl
+        supported_envs:
+          - darwin
+          - windows
+          - amd64
+      - version_constraint: semver("<= 2.2.0")
+        asset: wait4x-{{.OS}}-{{.Arch}}
+        format: raw
+        rosetta2: true
+        windows_arm_emulation: true
+        complete_windows_ext: false
+        checksum:
+          type: github_release
+          asset: wait4x-{{.OS}}-{{.Arch}}.sha256sum
+          algorithm: sha256
+        supported_envs:
+          - darwin
+          - windows
+          - amd64
+      - version_constraint: semver("<= 3.5.0")
+        asset: wait4x-{{.OS}}-{{.Arch}}.{{.Format}}
+        format: tar.gz
+        checksum:
+          type: github_release
+          asset: wait4x-{{.OS}}-{{.Arch}}.tar.gz.sha256sum
+          algorithm: sha256
+      - version_constraint: "true"
+        asset: wait4x-{{.OS}}-{{.Arch}}.{{.Format}}
+        format: tar.gz
+        checksum:
+          type: github_release
+          asset: SHA256SUMS
+          algorithm: sha256
+  - type: github_release
     repo_owner: wakatara
     repo_name: harsh
     description: Habit tracking for geeks. A minimalist, command line tool for tracking and understanding your habits
