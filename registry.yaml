@@ -36232,6 +36232,46 @@ packages:
       asset: astra-cli_{{trimV .Version}}_checksums.txt
       algorithm: sha256
   - type: github_release
+    repo_owner: datastax
+    repo_name: astra-cli
+    description: Command Line Interface for DataStax Astra
+    files:
+      - name: astra
+    version_constraint: "false"
+    version_overrides:
+      - version_constraint: Version == "0.1.1"
+        no_asset: true
+      - version_constraint: semver("<= 0.5")
+        asset: astra-cli-{{.Version}}-{{.OS}}.{{.Format}}
+        format: zip
+        replacements:
+          darwin: mac
+        supported_envs:
+          - linux/amd64
+          - darwin
+      - version_constraint: Version == "0.6"
+        asset: astra-cli-{{.Version}}-{{.OS}}-{{.Arch}}.{{.Format}}
+        format: zip
+        replacements:
+          amd64: x86_64
+          darwin: mac
+        supported_envs:
+          - linux/amd64
+          - darwin
+      - version_constraint: "true"
+        asset: astra-{{.OS}}-{{.Arch}}.{{.Format}}
+        format: tar.gz
+        windows_arm_emulation: true
+        files:
+          - name: astra
+            src: astra/bin/astra
+        replacements:
+          amd64: x86_64
+          darwin: macos
+        overrides:
+          - goos: windows
+            format: zip
+  - type: github_release
     repo_owner: dathere
     repo_name: qsv
     description: Blazing-fast Data-Wrangling toolkit
