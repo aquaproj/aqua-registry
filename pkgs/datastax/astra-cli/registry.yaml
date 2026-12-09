@@ -8,30 +8,13 @@ packages:
       - name: astra
     version_constraint: "false"
     version_overrides:
-      - version_constraint: Version == "0.1"
-        asset: astra-cli-{{.Version}}-{{.OS}}.{{.Format}}
-        format: tar.gz
-        replacements:
-          darwin: mac
-        supported_envs:
-          - linux/amd64
-          - darwin
       - version_constraint: Version == "0.1.1"
         no_asset: true
-      - version_constraint: Version == "0.5"
+      - version_constraint: semver("<= 0.5")
         asset: astra-cli-{{.Version}}-{{.OS}}.{{.Format}}
         format: zip
         replacements:
           darwin: mac
-        overrides:
-          - goos: linux
-            format: tar.gz
-            asset: astra-cli-{{.Version}}-{{.Arch}}_{{.OS}}.bottle.{{.Format}}
-            files:
-              - name: astra
-                src: astra-cli/0.5/bin/astra
-            replacements:
-              amd64: x86_64
         supported_envs:
           - linux/amd64
           - darwin
@@ -40,14 +23,6 @@ packages:
         format: zip
         replacements:
           amd64: x86_64
-          darwin: mac
-        supported_envs:
-          - linux/amd64
-          - darwin
-      - version_constraint: semver("<= 0.4.0")
-        asset: astra-cli-{{.Version}}-{{.OS}}.{{.Format}}
-        format: zip
-        replacements:
           darwin: mac
         supported_envs:
           - linux/amd64
