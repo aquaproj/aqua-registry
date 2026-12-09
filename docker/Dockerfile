@@ -10,7 +10,7 @@ RUN \
   apt-get clean && \
   rm -rf /var/lib/apt/lists/*
 RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain stable --profile minimal
-RUN curl -sSfL -O https://raw.githubusercontent.com/aquaproj/aqua-installer/c4b4103e24fc1a5271e45efb5e80190c7871362a/aqua-installer # v4.2.0
+RUN curl -sSfL -O https://raw.githubusercontent.com/aquaproj/aqua-installer/966f80266c2191b1b85ff936343ebb7b6d5b9ac1/aqua-installer # v4.2.1
 RUN chmod +x aqua-installer
 RUN ./aqua-installer -v v2.66.1
 COPY aqua-test.yaml aqua.yaml
