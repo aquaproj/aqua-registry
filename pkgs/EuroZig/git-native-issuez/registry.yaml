@@ -9,6 +9,21 @@ packages:
         src: "{{.AssetWithoutExt}}/bin/git-issue"
     version_constraint: "false"
     version_overrides:
+      - version_constraint: semver("< 0.7.0")
+        asset: git-native-issuez-{{trimV .Version}}-full-{{.Arch}}-{{.OS}}.{{.Format}}
+        format: tar.gz
+        windows_arm_emulation: true
+        replacements:
+          amd64: x86_64
+          arm64: aarch64
+          darwin: macos
+        checksum:
+          type: github_release
+          asset: SHA256SUMS
+          algorithm: sha256
+        overrides:
+          - goos: windows
+            format: zip
       - version_constraint: "true"
         asset: git-native-issuez-{{trimV .Version}}-full-{{.Arch}}-{{.OS}}.{{.Format}}
         format: tar.gz
@@ -24,3 +39,12 @@ packages:
         overrides:
           - goos: windows
             format: zip
+        cosign:
+          bundle:
+            type: github_release
+            asset: packslip.sigstore.json
+          opts:
+            - --certificate-identity
+            - https://github.com/EuroZig/git-native-issuez/.github/workflows/release.yml@refs/tags/{{.Version}}
+            - --certificate-oidc-issuer
+            - https://token.actions.githubusercontent.com
