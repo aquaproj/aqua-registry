@@ -33,6 +33,7 @@ Use `argd t --recreate OWNER/PROJECT` to verify the package entry before committ
 Make sure to include it in the commit.
 
 If the addition seems ok, commit changes using the template
+
 ```
 feat(OWNER/PROJECT): GitHub artifact attestations config
 
