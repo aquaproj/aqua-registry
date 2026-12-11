@@ -91306,6 +91306,31 @@ packages:
           - linux
           - darwin/arm64
   - type: github_release
+    repo_owner: sattyamjjain
+    repo_name: agent-audit-kit
+    description: Security scanner for MCP-connected AI agent pipelines
+    version_constraint: "false"
+    version_overrides:
+      - version_constraint: semver("< 0.7.0")
+        no_asset: true
+      - version_constraint: "true"
+        asset: agent-audit-kit_{{trimV .Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
+        format: tar.gz
+        files:
+          - name: aak
+            src: agent-audit-kit_{{trimV .Version}}_{{.OS}}_{{.Arch}}/aak
+          - name: agent-audit-kit
+            src: agent-audit-kit_{{trimV .Version}}_{{.OS}}_{{.Arch}}/agent-audit-kit
+        checksum:
+          type: github_release
+          asset: agent-audit-kit_{{trimV .Version}}_checksums.txt
+          algorithm: sha256
+        github_artifact_attestations:
+          signer_workflow: sattyamjjain/agent-audit-kit/.github/workflows/build-and-attest.yml
+        overrides:
+          - goos: windows
+            format: zip
+  - type: github_release
     repo_owner: saucelabs
     repo_name: forwarder
     description: Forwarder is a production-ready, fast MITM proxy with PAC support. It's suitable for debugging, intercepting and manipulating HTTP traffic. It's used as a core component of Sauce Labs Sauce Connect Proxy
