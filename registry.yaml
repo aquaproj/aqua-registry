@@ -44377,7 +44377,7 @@ packages:
               - fluxcd/flux2
               - --certificate-github-workflow-ref
               - refs/tags/{{.Version}}
-      - version_constraint: "true"
+      - version_constraint: semver("<= 2.9.6")
         asset: flux_{{trimV .Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
         format: tar.gz
         overrides:
@@ -44399,6 +44399,34 @@ packages:
               - https://github.com/fluxcd/flux2/releases/download/{{.Version}}/flux_{{trimV .Version}}_checksums.txt.sig
               - --certificate
               - https://github.com/fluxcd/flux2/releases/download/{{.Version}}/flux_{{trimV .Version}}_checksums.txt.pem
+              - --certificate-github-workflow-repository
+              - fluxcd/flux2
+              - --certificate-github-workflow-ref
+              - refs/tags/{{.Version}}
+        slsa_provenance:
+          type: github_release
+          asset: provenance.intoto.jsonl
+      - version_constraint: "true"
+        asset: flux_{{trimV .Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
+        format: tar.gz
+        overrides:
+          - goos: windows
+            format: zip
+        files:
+          - name: flux
+        checksum:
+          type: github_release
+          asset: flux_{{trimV .Version}}_checksums.txt
+          algorithm: sha256
+          cosign:
+            bundle:
+              type: github_release
+              asset: flux_{{trimV .Version}}_checksums.txt.sigstore.json
+            opts:
+              - --certificate-identity
+              - https://github.com/fluxcd/flux2/.github/workflows/release.yaml@refs/tags/{{.Version}}
+              - --certificate-oidc-issuer
+              - https://token.actions.githubusercontent.com
               - --certificate-github-workflow-repository
               - fluxcd/flux2
               - --certificate-github-workflow-ref
