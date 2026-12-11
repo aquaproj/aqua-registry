@@ -50,8 +50,8 @@ each before starting work.
 - **Unsigned commits.** Auto-flagged by CI and won't merge. Set up commit
   signing before pushing. See [docs/manner.md](docs/manner.md).
 - **Manual `pkg.yaml` version bumps.** `pkg.yaml` is test data, not a
-  version source. The Renovate bot owns version updates; manual bumps get
-  reverted or closed.
+  version source. aqua-registry-updater owns version updates; manual bumps
+  get reverted or closed.
 
 ## Before you start
 
