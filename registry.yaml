@@ -101597,6 +101597,7 @@ packages:
   - type: github_release
     repo_owner: suzuki-shunsuke
     repo_name: tfpal
+    description: Restrict Terraform and OpenTofu providers to a central allow list
     version_constraint: "false"
     version_overrides:
       - version_constraint: "true"
@@ -101607,17 +101608,20 @@ packages:
           asset: tfpal_{{trimV .Version}}_checksums.txt
           algorithm: sha256
           cosign:
-            opts:
-              - --certificate-identity-regexp
-              - "^https://github\\.com/suzuki-shunsuke/tfpal/\\.github/workflows/.+\\.ya?ml@refs/tags/\\Q{{.Version}}\\E$"
-              - --certificate-oidc-issuer
-              - https://token.actions.githubusercontent.com
             bundle:
               type: github_release
               asset: tfpal_{{trimV .Version}}_checksums.txt.sigstore.json
-        packslip:
-          identity_prefix: https://github.com/suzuki-shunsuke/tfpal/
-          issuer: https://token.actions.githubusercontent.com
+            opts:
+              - --certificate-identity-regexp
+              - "^https://github\\.com/suzuki-shunsuke/go-release-workflow/\\.github/workflows/release\\.yaml@.+$"
+              - --certificate-oidc-issuer
+              - https://token.actions.githubusercontent.com
+              - --certificate-github-workflow-repository
+              - suzuki-shunsuke/tfpal
+              - --certificate-github-workflow-ref
+              - refs/tags/{{.Version}}
+        github_artifact_attestations:
+          signer_workflow: suzuki-shunsuke/go-release-workflow/.github/workflows/release.yaml
         overrides:
           - goos: windows
             format: zip
