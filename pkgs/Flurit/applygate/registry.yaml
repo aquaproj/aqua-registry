@@ -3,12 +3,14 @@ packages:
   - type: github_release
     repo_owner: Flurit
     repo_name: applygate
-    description: A check between AI coding agents and terraform apply. It reads the plan, not just the command, so an apply that would replace a prod database is stopped while safe ones go through. Local allow/ask/block hook for Claude Code and Codex; preview hooks for Cursor, Copilot CLI, Gemini CLI, Windsurf, Devin, OpenCode and Cline. Terraform and OpenTofu
+    description: Allow, ask or block hook for AI coding agents, with a Terraform plan check
     version_constraint: "false"
     version_overrides:
       - version_constraint: semver("<= 0.1.4")
         asset: seatbelt_{{trimV .Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
         format: tar.gz
+        files:
+          - name: seatbelt
         checksum:
           type: github_release
           asset: checksums.txt
@@ -16,7 +18,7 @@ packages:
           cosign:
             opts:
               - --certificate-identity-regexp
-              - "^https://github\\.com/Flurit/applygate/\\.github/workflows/.+\\.ya?ml@refs/tags/\\Q{{.Version}}\\E$"
+              - "^https://github\\.com/Flurit/seatbelt/\\.github/workflows/.+\\.ya?ml@refs/tags/\\Q{{.Version}}\\E$"
               - --certificate-oidc-issuer
               - https://token.actions.githubusercontent.com
             bundle:
