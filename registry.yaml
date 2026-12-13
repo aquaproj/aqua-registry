@@ -77706,6 +77706,40 @@ packages:
           asset: netbird_{{trimV .Version}}_checksums.txt
           algorithm: sha256
   - type: github_release
+    repo_owner: neves
+    repo_name: boci
+    description: A fast Bun drop-in replacement for the OCI CLI
+    version_constraint: "false"
+    version_overrides:
+      - version_constraint: Version == "v0.0.1"
+        asset: boci-{{.OS}}-{{.Arch}}
+        format: raw
+        windows_arm_emulation: true
+        replacements:
+          amd64: x64
+      - version_constraint: "true"
+        asset: boci-{{.OS}}-{{.Arch}}
+        format: raw
+        windows_arm_emulation: true
+        replacements:
+          amd64: x64
+        github_artifact_attestations:
+          signer_workflow: neves/boci/.github/workflows/release.yml
+        checksum:
+          type: github_release
+          asset: SHA256SUMS
+          algorithm: sha256
+        overrides:
+          - goos: linux
+            variants:
+              - key: libc
+                value: glibc
+          - goos: linux
+            asset: boci-{{.OS}}-{{.Arch}}-musl
+            variants:
+              - key: libc
+                value: musl
+  - type: github_release
     repo_owner: newrelic
     repo_name: newrelic-cli
     description: The New Relic Command Line Interface
