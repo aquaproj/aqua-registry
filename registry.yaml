@@ -80230,6 +80230,19 @@ packages:
         overrides:
           - goos: windows
             asset: codex-{{.Arch}}-{{.OS}}.exe.{{.Format}}
+      - version_constraint: semver("< 0.155.0")
+        asset: codex-package-{{.Arch}}-{{.OS}}.{{.Format}}
+        format: tar.gz
+        windows_arm_emulation: true
+        files:
+          - name: codex
+            src: bin/codex
+        replacements:
+          amd64: x86_64
+          arm64: aarch64
+          darwin: apple-darwin
+          linux: unknown-linux-musl
+          windows: pc-windows-msvc
       - version_constraint: "true"
         asset: codex-package-{{.Arch}}-{{.OS}}.{{.Format}}
         format: tar.gz
@@ -80243,6 +80256,17 @@ packages:
           darwin: apple-darwin
           linux: unknown-linux-musl
           windows: pc-windows-msvc
+        overrides:
+          - goos: linux
+            cosign:
+              bundle:
+                type: github_release
+                asset: "{{.Asset}}.sigstore"
+              opts:
+                - --certificate-identity
+                - https://github.com/openai/codex/.github/workflows/rust-release.yml@refs/tags/{{.Version}}
+                - --certificate-oidc-issuer
+                - https://token.actions.githubusercontent.com
   - type: github_release
     repo_owner: openai
     repo_name: tart
