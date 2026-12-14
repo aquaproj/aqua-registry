@@ -15,8 +15,30 @@ packages:
       type: github_release
       asset: checksums.txt
       algorithm: sha256
-    version_constraint: semver(">= 0.2.6")
+    version_constraint: semver(">= 0.2.6, < 1.0.0")
     version_overrides:
+      - version_constraint: semver(">= 1.0.0")
+        asset: kaf_v{{trimV .Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
+        replacements: {}
+        windows_arm_emulation: true
+        checksum:
+          type: github_release
+          asset: SHA256SUMS
+          algorithm: sha256
+          cosign:
+            bundle:
+              type: github_release
+              asset: SHA256SUMS.sigstore.json
+            opts:
+              - --certificate-identity
+              - https://github.com/birdayz/kaf/.github/workflows/release.yml@refs/tags/{{.Version}}
+              - --certificate-oidc-issuer
+              - https://token.actions.githubusercontent.com
+        overrides:
+          - goos: darwin
+            asset: kaf_v{{trimV .Version}}_darwin_universal.tar.gz
+          - goos: windows
+            format: zip
       - version_constraint: semver(">= 0.2.5")
         asset: kaf_.{{trimV .Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
         checksum:
