@@ -3,66 +3,113 @@ packages:
   - type: github_release
     repo_owner: birdayz
     repo_name: kaf
-    description: Modern CLI for Apache Kafka, written in Go
-    asset: kaf_{{trimV .Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
-    format: tar.gz
-    replacements:
-      amd64: x86_64
-      darwin: Darwin
-      linux: Linux
-      windows: Windows
-    checksum:
-      type: github_release
-      asset: checksums.txt
-      algorithm: sha256
-    version_constraint: semver(">= 0.2.6, < 1.0.0")
+    description: CLI and terminal UI for Apache Kafka and Redpanda. No JVM required
+    version_constraint: "false"
     version_overrides:
-      - version_constraint: semver(">= 1.0.0")
-        asset: kaf_v{{trimV .Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
-        replacements: {}
+      - version_constraint: Version == "v0.1.16"
+        no_asset: true
+      - version_constraint: Version == "v0.1.43"
+        asset: kaf_{{trimV .Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
+        format: tar.gz
+        rosetta2: true
+        windows_arm_emulation: true
+        replacements:
+          amd64: x86_64
+          darwin: Darwin
+          linux: Linux
+          windows: Windows
+        checksum:
+          type: github_release
+          asset: checksums.txt
+          algorithm: sha256
+      - version_constraint: Version == "v0.2.4"
+        asset: kaf_{{.OS}}_{{.Arch}}.{{.Format}}
+        format: tar.gz
+        replacements:
+          amd64: x86_64
+          darwin: Darwin
+          linux: Linux
+          windows: Windows
+        checksum:
+          type: github_release
+          asset: checksums.txt
+          algorithm: sha256
+      - version_constraint: Version == "v0.2.5"
+        asset: kaf_.{{trimV .Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
+        format: tar.gz
+        replacements:
+          amd64: x86_64
+          darwin: Darwin
+          linux: Linux
+          windows: Windows
+        checksum:
+          type: github_release
+          asset: checksums.txt
+          algorithm: sha256
+      - version_constraint: semver("<= 0.1.5")
+        asset: kaf_{{trimV .Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
+        format: tar.gz
+        rosetta2: true
+        replacements:
+          amd64: x86_64
+          darwin: Darwin
+          linux: Linux
+        checksum:
+          type: github_release
+          asset: checksums.txt
+          algorithm: sha256
+        supported_envs:
+          - linux/amd64
+          - darwin
+      - version_constraint: semver("<= 0.1.42")
+        asset: kaf_{{trimV .Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
+        format: tar.gz
+        rosetta2: true
+        windows_arm_emulation: true
+        replacements:
+          amd64: x86_64
+          darwin: Darwin
+          linux: Linux
+          windows: Windows
+        checksum:
+          type: github_release
+          asset: checksums.txt
+          algorithm: sha256
+        supported_envs:
+          - darwin
+          - windows
+          - amd64
+      - version_constraint: semver("<= 0.2.14")
+        asset: kaf_{{trimV .Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
+        format: tar.gz
+        replacements:
+          amd64: x86_64
+          darwin: Darwin
+          linux: Linux
+          windows: Windows
+        checksum:
+          type: github_release
+          asset: checksums.txt
+          algorithm: sha256
+      - version_constraint: "true"
+        asset: kaf_{{.Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
+        format: tar.gz
         windows_arm_emulation: true
         checksum:
           type: github_release
           asset: SHA256SUMS
           algorithm: sha256
           cosign:
+            opts:
+              - --certificate-identity-regexp
+              - "^https://github\\.com/birdayz/kaf/\\.github/workflows/.+\\.ya?ml@refs/tags/\\Q{{.Version}}\\E$"
+              - --certificate-oidc-issuer
+              - https://token.actions.githubusercontent.com
             bundle:
               type: github_release
               asset: SHA256SUMS.sigstore.json
-            opts:
-              - --certificate-identity
-              - https://github.com/birdayz/kaf/.github/workflows/release.yml@refs/tags/{{.Version}}
-              - --certificate-oidc-issuer
-              - https://token.actions.githubusercontent.com
         overrides:
           - goos: darwin
-            asset: kaf_v{{trimV .Version}}_darwin_universal.tar.gz
+            asset: kaf_{{.Version}}_{{.OS}}_universal.{{.Format}}
           - goos: windows
             format: zip
-      - version_constraint: semver(">= 0.2.5")
-        asset: kaf_.{{trimV .Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
-        checksum:
-          enabled: false
-      - version_constraint: semver(">= 0.2.4")
-        asset: kaf_{{.OS}}_{{.Arch}}.{{.Format}}
-      - version_constraint: semver(">= 0.1.44")
-      - version_constraint: semver(">= 0.1.43")
-        supported_envs:
-          - darwin
-          - linux
-          - amd64
-        rosetta2: true
-      - version_constraint: semver(">= 0.1.6")
-        supported_envs:
-          - darwin
-          - amd64
-        rosetta2: true
-      - version_constraint: semver("< 0.1.6")
-        replacements:
-          amd64: x86_64
-          darwin: Darwin
-          linux: Linux
-        supported_envs:
-          - linux/amd64
-          - darwin
-        rosetta2: true
