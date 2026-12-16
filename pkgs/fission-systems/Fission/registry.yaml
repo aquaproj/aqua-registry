@@ -3,7 +3,7 @@ packages:
   - type: github_release
     repo_owner: fission-systems
     repo_name: Fission
-    description: "Binary analysis toolkit for AI agents and scripts: disassemble, decompile, emulate, fuzz and verify ELF, PE and Mach-O. JSON contract + MCP server. Rust, Apache-2.0"
+    description: Agent-first binary analysis and decompilation CLI
     version_filter: not (Version startsWith "assets-")
     files:
       - name: fission_cli
@@ -30,6 +30,26 @@ packages:
           - linux/amd64
           - darwin/arm64
           - windows/amd64
+      - version_constraint: semver("< 0.4.0")
+        asset: fission-{{.Arch}}-{{.OS}}.{{.Format}}
+        format: tar.gz
+        files:
+          - name: fission_cli
+            src: "{{.AssetWithoutExt}}/bin/fission_cli"
+        windows_arm_emulation: true
+        replacements:
+          amd64: x86_64
+          arm64: aarch64
+          darwin: apple-darwin
+          linux: unknown-linux-gnu
+          windows: pc-windows-msvc
+        checksum:
+          type: github_release
+          asset: "{{.Asset}}.sha256"
+          algorithm: sha256
+        overrides:
+          - goos: windows
+            format: zip
       - version_constraint: "true"
         asset: fission-{{.Arch}}-{{.OS}}.{{.Format}}
         format: tar.gz
@@ -50,3 +70,5 @@ packages:
         overrides:
           - goos: windows
             format: zip
+        github_artifact_attestations:
+          signer_workflow: fission-systems/Fission/.github/workflows/release-tag.yml
