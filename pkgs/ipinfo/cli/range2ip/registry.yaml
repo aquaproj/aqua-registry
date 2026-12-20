@@ -5,19 +5,29 @@ packages:
     repo_owner: ipinfo
     repo_name: cli
     description: Official Command Line Interface for the IPinfo API (IP geolocation and other types of IP data)
-    version_filter: Version startsWith "range2ip-"
-    supported_envs:
-      - darwin
-      - linux
-      - amd64
-    asset: range2ip_{{trimPrefix "range2ip-" .Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
+    version_prefix: range2ip-
+    asset: range2ip_{{.SemVer}}_{{.OS}}_{{.Arch}}.{{.Format}}
     format: tar.gz
-    overrides:
-      - goos: windows
-        format: zip
-        files:
-          - name: range2ip
-            src: range2ip_{{trimPrefix "range2ip-" .Version}}_{{.OS}}_{{.Arch}}.exe
     files:
       - name: range2ip
-        src: range2ip_{{trimPrefix "range2ip-" .Version}}_{{.OS}}_{{.Arch}}
+        src: range2ip_{{.SemVer}}_{{.OS}}_{{.Arch}}
+    version_constraint: "false"
+    version_overrides:
+      - version_constraint: semver("<= 1.0.0")
+        overrides:
+          - goos: windows
+            format: zip
+            files:
+              - name: range2ip
+                src: range2ip_{{.SemVer}}_{{.OS}}_{{.Arch}}.exe
+        supported_envs:
+          - darwin
+          - linux
+          - amd64
+      - version_constraint: "true"
+        overrides:
+          - goos: windows
+            format: zip
+            files:
+              - name: range2ip
+                src: range2ip.exe
