@@ -81295,7 +81295,7 @@ packages:
           - goos: darwin
             goarch: arm64
             asset: opengrep_{{.OS}}_{{.Arch}}
-      - version_constraint: "true"
+      - version_constraint: semver("<= 1.33.1")
         asset: opengrep_{{.OS}}_x86
         format: raw
         replacements:
@@ -81312,6 +81312,35 @@ packages:
           - goos: darwin
             goarch: arm64
             asset: opengrep_{{.OS}}_{{.Arch}}
+        cosign:
+          opts:
+            - --certificate
+            - https://github.com/opengrep/opengrep/releases/download/{{.Version}}/{{.Asset}}.cert
+            - --signature
+            - https://github.com/opengrep/opengrep/releases/download/{{.Version}}/{{.Asset}}.sig
+            - --certificate-identity-regexp
+            - https://github.com/opengrep/opengrep.+
+            - --certificate-oidc-issuer
+            - https://token.actions.githubusercontent.com
+            - --certificate-github-workflow-repository
+            - opengrep/opengrep
+      - version_constraint: "true"
+        asset: opengrep_{{.OS}}_x86
+        format: raw
+        replacements:
+          darwin: osx
+        overrides:
+          - goos: linux
+            goarch: arm64
+            asset: opengrep_{{.OS}}_{{.Arch}}
+            replacements:
+              arm64: aarch64
+          - goos: darwin
+            goarch: arm64
+            asset: opengrep_{{.OS}}_{{.Arch}}
+          - goos: windows
+            format: zip
+            asset: opengrep_{{.OS}}_x86.{{.Format}}
         cosign:
           opts:
             - --certificate
