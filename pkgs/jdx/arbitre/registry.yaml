@@ -3,6 +3,8 @@ packages:
   - type: github_release
     repo_owner: jdx
     repo_name: arbitre
+    aliases:
+      - name: jdx/jactionlint
     description: Execute locally, lint, and fix GitHub Actions workflows
     version_constraint: "false"
     version_overrides:
@@ -18,6 +20,11 @@ packages:
         overrides:
           - goos: windows
             format: zip
+        files:
+          - name: jactionlint
+        github_artifact_attestations:
+          repository: jdx/jactionlint
+          signer_workflow: jdx/jactionlint/.github/workflows/release.yaml
       - version_constraint: semver("<= 2.7.2")
         asset: jactionlint_{{trimV .Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
         format: tar.gz
@@ -31,6 +38,11 @@ packages:
         overrides:
           - goos: windows
             format: zip
+        files:
+          - name: jactionlint
+        github_artifact_attestations:
+          repository: jdx/jactionlint
+          signer_workflow: jdx/jactionlint/.github/workflows/release.yaml
       - version_constraint: "true"
         asset: arbitre_{{trimV .Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
         format: tar.gz
@@ -44,3 +56,5 @@ packages:
         overrides:
           - goos: windows
             format: zip
+        github_artifact_attestations:
+          signer_workflow: jdx/arbitre/.github/workflows/release-v3.yaml
