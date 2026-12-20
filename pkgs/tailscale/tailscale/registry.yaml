@@ -24,6 +24,17 @@ packages:
             files:
               - name: tailscale
                 src: Distribution.pkg/Payload/Contents/MacOS/Tailscale
+      # v1.106.7 was released only for macOS. Linux tarballs aren't published.
+      - version_constraint: Version == "v1.106.7"
+        supported_envs:
+          - darwin
+        overrides:
+          - goos: darwin
+            url: https://pkgs.tailscale.com/stable/Tailscale-{{trimV .Version}}-macos.{{.Format}}
+            format: pkg
+            files:
+              - name: tailscale
+                src: Distribution.pkg/Payload/Tailscale.app/Contents/MacOS/Tailscale
       - version_constraint: "true"
         overrides:
           - goos: darwin
