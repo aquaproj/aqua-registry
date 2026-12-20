@@ -1,11 +1,14 @@
 ---
 name: wc-test
 on: workflow_call
+defaults:
+  run:
+    shell: bash
 env:
   AQUA_LOG_COLOR: always
 jobs:
   list:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 10
     env:
       AQUA_CONFIG: aqua/test.yaml
@@ -17,12 +20,12 @@ jobs:
       image: ${{ steps.image.outputs.value }}
       use_alpine: ${{ steps.alpine_required.outputs.value }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      - uses: aquaproj/aqua-installer@96a9bc20066c5bf5e275b41019cfc165b25f4e2e # v4.0.5
+      - uses: aquaproj/aqua-installer@v4.2.1
         with:
-          aqua_version: v2.62.3
+          aqua_version: v2.66.6
           policy_allow: "true"
         env:
           AQUA_GITHUB_TOKEN: ${{github.token}}
@@ -31,6 +34,7 @@ jobs:
         run: aqua exec -- ci-info run | sed -E "s/^export //" >> "$GITHUB_ENV"
         env:
           AQUA_CONFIG: aqua/ci-info.yaml
+          GITHUB_TOKEN: ${{github.token}}
 
       - name: Update aqua/test.yaml
         id: changed
@@ -73,7 +77,7 @@ jobs:
           fi
 
       - if: steps.changed.outputs.value == 'true'
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: aqua-test.yaml
           path: aqua/test.yaml
@@ -100,13 +104,13 @@ jobs:
           - runs-on: windows-latest
             goos: ""
             goarch: ""
-          - runs-on: ubuntu-24.04
+          - runs-on: ubuntu-26.04
             goos: ""
             goarch: ""
           - runs-on: macos-26-intel
             goos: ""
             goarch: ""
-          - runs-on: ubuntu-24.04-arm
+          - runs-on: ubuntu-26.04-arm
             goos: ""
             goarch: ""
           - runs-on: macos-26
@@ -116,18 +120,18 @@ jobs:
             goos: ""
             goarch: arm64
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
 
-      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+      - uses: actions/download-artifact@v8.0.2
         with:
           name: aqua-test.yaml
           path: aqua
 
-      - uses: aquaproj/aqua-installer@96a9bc20066c5bf5e275b41019cfc165b25f4e2e # v4.0.5
+      - uses: aquaproj/aqua-installer@v4.2.1
         with:
-          aqua_version: v2.62.3
+          aqua_version: v2.66.6
           policy_allow: "true"
         env:
           AQUA_GITHUB_TOKEN: ${{github.token}}
@@ -163,6 +167,10 @@ jobs:
     needs: [list]
     runs-on: ${{ matrix.env.runs-on }}
     timeout-minutes: 20
+    defaults:
+      run:
+        # bash isn't installed in the alpine image until `apk add bash`
+        shell: sh
     permissions:
       contents: read
     container:
@@ -173,8 +181,8 @@ jobs:
     strategy:
       matrix:
         env:
-          - runs-on: ubuntu-24.04
-          - runs-on: ubuntu-24.04-arm
+          - runs-on: ubuntu-26.04
+          - runs-on: ubuntu-26.04-arm
     steps:
       # Error: JavaScript Actions in Alpine containers are only supported on x64 Linux runners. Detected Linux Arm64
       # https://github.com/aquaproj/aqua-registry/actions/runs/25200221593/job/73889479345?pr=52945
@@ -198,9 +206,9 @@ jobs:
         env:
           GH_TOKEN: ${{github.token}}
 
-      - uses: aquaproj/aqua-installer@96a9bc20066c5bf5e275b41019cfc165b25f4e2e # v4.0.5
+      - uses: aquaproj/aqua-installer@v4.2.1
         with:
-          aqua_version: v2.62.3
+          aqua_version: v2.66.6
           policy_allow: "true"
         env:
           AQUA_GITHUB_TOKEN: ${{github.token}}

@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/aquaproj/aqua/main/json-schema/registry.json
+packages:
+  - type: github_release
+    repo_owner: jdx
+    repo_name: arbitre
+    aliases:
+      - name: jdx/jactionlint
+    description: Execute locally, lint, and fix GitHub Actions workflows
+    version_constraint: "false"
+    version_overrides:
+      - version_constraint: Version in ["v1.8.0", "v2.0.0"]
+        no_asset: true
+      - version_constraint: Version == "v1.8.2"
+        asset: jactionlint_{{trimV .Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
+        format: tar.gz
+        checksum:
+          type: github_release
+          asset: jactionlint_{{trimV .Version}}_checksums.txt
+          algorithm: sha256
+        overrides:
+          - goos: windows
+            format: zip
+        files:
+          - name: jactionlint
+        github_artifact_attestations:
+          repository: jdx/jactionlint
+          signer_workflow: jdx/jactionlint/.github/workflows/release.yaml
+      - version_constraint: semver("<= 2.7.2")
+        asset: jactionlint_{{trimV .Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
+        format: tar.gz
+        checksum:
+          type: github_release
+          asset: jactionlint_{{trimV .Version}}_checksums.txt
+          algorithm: sha256
+        packslip:
+          identity_prefix: https://github.com/jdx/jactionlint/
+          issuer: https://token.actions.githubusercontent.com
+        overrides:
+          - goos: windows
+            format: zip
+        files:
+          - name: jactionlint
+        github_artifact_attestations:
+          repository: jdx/jactionlint
+          signer_workflow: jdx/jactionlint/.github/workflows/release.yaml
+      - version_constraint: "true"
+        asset: arbitre_{{trimV .Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
+        format: tar.gz
+        checksum:
+          type: github_release
+          asset: arbitre_{{trimV .Version}}_checksums.txt
+          algorithm: sha256
+        packslip:
+          identity_prefix: https://github.com/jdx/arbitre/
+          issuer: https://token.actions.githubusercontent.com
+        overrides:
+          - goos: windows
+            format: zip
+        github_artifact_attestations:
+          signer_workflow: jdx/arbitre/.github/workflows/release-v3.yaml
