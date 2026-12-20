@@ -14,12 +14,14 @@ packages:
     version_constraint: "false"
     version_overrides:
       - version_constraint: semver("<= 1.2.0")
+        files:
+          - name: cidr2range
+            # .exe is appended in the template on purpose. argd fix removes a trailing .exe from files[].src,
+            # but aqua doesn't complete it because src contains dots (the version without the tag prefix).
+            src: cidr2range_{{.SemVer}}_{{.OS}}_{{.Arch}}{{if eq .GOOS "windows"}}.exe{{end}}
         overrides:
           - goos: windows
             format: zip
-            files:
-              - name: cidr2range
-                src: cidr2range_{{.SemVer}}_{{.OS}}_{{.Arch}}
         supported_envs:
           - darwin
           - linux
