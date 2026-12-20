@@ -52,12 +52,22 @@ packages:
           - darwin
           - windows
           - amd64
+      - version_constraint: semver("<= 0.33.5")
+        asset: trailbase_{{.Version}}_{{.Arch}}_{{.OS}}.{{.Format}}
+        format: zip
+        windows_arm_emulation: true
+        replacements:
+          amd64: x86_64
+        overrides:
+          - goos: darwin
+            asset: trailbase_{{.Version}}_{{.Arch}}_apple_{{.OS}}.{{.Format}}
       - version_constraint: "true"
         asset: trailbase_{{.Version}}_{{.Arch}}_{{.OS}}.{{.Format}}
         format: zip
         windows_arm_emulation: true
         replacements:
           amd64: x86_64
+          arm64: aarch64
         overrides:
           - goos: darwin
             asset: trailbase_{{.Version}}_{{.Arch}}_apple_{{.OS}}.{{.Format}}
