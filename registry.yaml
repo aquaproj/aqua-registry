@@ -19472,14 +19472,14 @@ packages:
   - type: github_release
     repo_owner: asciidoctor
     repo_name: asciidoctor-reveal.js
-    description: "A reveal.js converter for Asciidoctor and Asciidoctor.js. Write your slides in AsciiDoc"
+    description: A reveal.js converter for Asciidoctor and Asciidoctor.js. Write your slides in AsciiDoc
     files:
       - name: asciidoctor-revealjs
     version_constraint: "false"
     version_overrides:
       - version_constraint: semver("<= 3.0.0")
         no_asset: true
-      - version_constraint: "true"
+      - version_constraint: semver("<= 5.2.0")
         asset: asciidoctor-revealjs-{{.OS}}
         format: raw
         files:
@@ -19492,6 +19492,17 @@ packages:
           - darwin
           - windows
           - amd64
+      - version_constraint: "true"
+        asset: asciidoctor-revealjs-{{.OS}}-{{.Arch}}
+        format: raw
+        windows_arm_emulation: true
+        replacements:
+          darwin: macos
+          windows: win
+        supported_envs:
+          - linux
+          - darwin/arm64
+          - windows/amd64
   - type: github_release
     repo_owner: asciimoo
     repo_name: wuzz
