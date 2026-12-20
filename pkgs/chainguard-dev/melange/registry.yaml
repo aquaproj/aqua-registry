@@ -6,6 +6,9 @@ packages:
     description: build APKs from source code
     version_constraint: "false"
     version_overrides:
+      # These releases have no asset
+      - version_constraint: Version in ["v0.14.6", "v0.15.5", "v0.15.7", "v0.16.0", "v0.21.2", "v0.23.13", "v0.43.5"]
+        no_asset: true
       - version_constraint: semver("<= 0.2.0")
         asset: melange_{{trimV .Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
         format: tar.gz
@@ -16,28 +19,36 @@ packages:
           - linux
         cosign:
           opts:
-            - --certificate-identity-regexp
-            - "https://github\\.com/chainguard-dev/melange/\\.github/workflows/release\\.yaml@.*"
+            - --certificate-identity
+            - https://github.com/chainguard-dev/melange/.github/workflows/release.yaml@refs/tags/{{.Version}}
             - --certificate-oidc-issuer
             - "https://token.actions.githubusercontent.com"
             - --signature
             - https://github.com/chainguard-dev/melange/releases/download/{{.Version}}/melange_{{trimV .Version}}_{{.OS}}_{{.Arch}}.{{.Format}}.sig
             - --certificate
             - https://github.com/chainguard-dev/melange/releases/download/{{.Version}}/melange_{{trimV .Version}}_{{.OS}}_{{.Arch}}.{{.Format}}.crt
+            - --certificate-github-workflow-repository
+            - chainguard-dev/melange
+            - --certificate-github-workflow-ref
+            - refs/tags/{{.Version}}
         checksum:
           type: github_release
           asset: checksums.txt
           algorithm: sha256
           cosign:
             opts:
-              - --certificate-identity-regexp
-              - "https://github\\.com/chainguard-dev/melange/\\.github/workflows/release\\.yaml@.*"
+              - --certificate-identity
+              - https://github.com/chainguard-dev/melange/.github/workflows/release.yaml@refs/tags/{{.Version}}
               - --certificate-oidc-issuer
               - "https://token.actions.githubusercontent.com"
               - --signature
               - https://github.com/chainguard-dev/melange/releases/download/{{.Version}}/checksums.txt.sig
               - --certificate
               - https://github.com/chainguard-dev/melange/releases/download/{{.Version}}/checksums.txt.crt
+              - --certificate-github-workflow-repository
+              - chainguard-dev/melange
+              - --certificate-github-workflow-ref
+              - refs/tags/{{.Version}}
       - version_constraint: "true"
         asset: melange_{{trimV .Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
         format: tar.gz
@@ -57,6 +68,8 @@ packages:
             - https://github.com/chainguard-dev/melange/releases/download/{{.Version}}/melange_{{trimV .Version}}_{{.OS}}_{{.Arch}}.{{.Format}}.sig
             - --certificate
             - https://github.com/chainguard-dev/melange/releases/download/{{.Version}}/melange_{{trimV .Version}}_{{.OS}}_{{.Arch}}.{{.Format}}.crt
+            - --certificate-github-workflow-repository
+            - chainguard-dev/melange
         checksum:
           type: github_release
           asset: checksums.txt
@@ -71,3 +84,5 @@ packages:
               - https://github.com/chainguard-dev/melange/releases/download/{{.Version}}/checksums.txt.sig
               - --certificate
               - https://github.com/chainguard-dev/melange/releases/download/{{.Version}}/checksums.txt.crt
+              - --certificate-github-workflow-repository
+              - chainguard-dev/melange

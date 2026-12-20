@@ -18,43 +18,38 @@ env:
 
 jobs:
   update-pkgs:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 30
     permissions:
       packages: write
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      - uses: aquaproj/aqua-installer@11dd79b4e498d471a9385aa9fb7f62bb5f52a73c # v4.0.4
+      - uses: aquaproj/aqua-installer@v4.2.1
         with:
-          aqua_version: v2.57.1
+          aqua_version: v2.66.6
           policy_allow: "true"
           aqua_opts: -l -a
         env:
           AQUA_GITHUB_TOKEN: ${{github.token}}
       - name: Generate token
-        id: generate_token
-        uses: tibdex/github-app-token@3beb63f4bd073e61482598c45c71c1019b59b73a # v2.1.0
+        uses: actions/create-github-app-token@v3.4.0
+        id: token
         with:
-          app_id: ${{secrets.APP_ID}}
-          private_key: ${{secrets.APP_PRIVATE_KEY}}
-          repositories: >-
-            ["${{github.event.repository.name}}"]
-          permissions: >-
-            {
-              "contents": "write",
-              "pull_requests": "write"
-            }
+          client-id: ${{vars.APP_CLIENT_ID}}
+          private-key: ${{secrets.APP_PRIVATE_KEY}}
+          permission-contents: write
+          permission-pull-requests: write
       - run: aqua-registry-updater
         if: inputs.package == ''
         env:
           AQUA_REGISTRY_UPDATER_CONTAINER_REGISTRY_TOKEN: ${{github.token}}
-          GITHUB_TOKEN: ${{steps.generate_token.outputs.token}}
+          GITHUB_TOKEN: ${{steps.token.outputs.token}}
 
       - run: aqua-registry-updater "$PKG"
         if: inputs.package != ''
         env:
           AQUA_REGISTRY_UPDATER_CONTAINER_REGISTRY_TOKEN: ${{github.token}}
-          GITHUB_TOKEN: ${{steps.generate_token.outputs.token}}
+          GITHUB_TOKEN: ${{steps.token.outputs.token}}
           PKG: ${{inputs.package}}

@@ -48,6 +48,13 @@ deny contains msg if {
 	msg := sprintf("%s: packages must include only one package", [entry.path])
 }
 
+# Helper: Go sub-package names separate the module from the command path with "#",
+# while the directory uses "/": "_go/sigsum.org/sigsum-go#cmd/sigsum-key" lives in
+# "pkgs/_go/sigsum.org/sigsum-go/cmd/sigsum-key". Only "_go" packages use "#".
+normalize_go_sub_package(name) := replace(name, "#", "/") if {
+	startswith(name, "_go/")
+} else := name
+
 # package name must match directory path
 deny contains msg if {
 	entry := input[_]
@@ -56,7 +63,7 @@ deny contains msg if {
 	pkg := entry.contents.packages[0]
 	trimmed := trim_prefix(entry.path, "pkgs/")
 	expected_name := trim_suffix(trimmed, "/registry.yaml")
-	get_name(pkg) != expected_name
+	normalize_go_sub_package(get_name(pkg)) != expected_name
 	msg := sprintf("%s: package name mismatch: expected %q but got %q", [entry.path, expected_name, get_name(pkg)])
 }
 
@@ -165,4 +172,19 @@ deny contains msg if {
 	pkg.repo_name != ""
 	pkg.name == concat("/", [pkg.repo_owner, pkg.repo_name])
 	msg := sprintf("%s: omit .name if it's same with repo_owner/repo_name", [entry.path])
+}
+
+# version_overrides are only read when the top level says it is not a candidate.
+#
+# aqua evaluates version_constraint at the top level first and, when there is none,
+# returns the top level without looking at version_overrides at all. An entry written
+# without one is therefore never applied, and nothing says so: XcodesOrg/xcodes
+# carried an override for a version that has never been installed with it.
+deny contains msg if {
+	entry := input[_]
+	endswith(entry.path, "/registry.yaml")
+	pkg := entry.contents.packages[_]
+	count(object.get(pkg, "version_overrides", [])) > 0
+	object.get(pkg, "version_constraint", "") == ""
+	msg := sprintf("%s: version_overrides are ignored without a top-level version_constraint", [entry.path])
 }

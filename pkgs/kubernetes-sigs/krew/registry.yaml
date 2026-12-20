@@ -3,18 +3,18 @@ packages:
   - type: github_release
     repo_owner: kubernetes-sigs
     repo_name: krew
-    asset: krew-{{.OS}}_{{.Arch}}.tar.gz
     description: Find and install kubectl plugins
     files:
       - name: krew
         src: krew-{{.OS}}_{{.Arch}}
-    version_constraint: semver(">= 0.4.2")
+      - name: kubectl-krew
+        src: krew-{{.OS}}_{{.Arch}}
+    version_constraint: "false"
     version_overrides:
-      - version_constraint: "true"
+      - version_constraint: semver("< 0.4.2")
         asset: krew.tar.gz
-        files:
-          - name: krew
-            src: krew-{{.OS}}_{{.Arch}}
+      - version_constraint: "true"
+        asset: krew-{{.OS}}_{{.Arch}}.tar.gz
     supported_envs:
       - darwin
       - linux

@@ -1,0 +1,13 @@
+FROM mirror.gcr.io/golang:1.26.2-alpine3.23@sha256:f85330846cde1e57ca9ec309382da3b8e6ae3ab943d2739500e08c86393a21b1
+WORKDIR /workspace
+ENV AQUA_LOG_COLOR=always
+ENV AQUA_POLICY_CONFIG=/workspace/aqua-policy.yaml
+ENV PATH=/root/.local/share/aquaproj-aqua/bin:/root/.cargo/bin:$PATH
+RUN apk add tree bash curl
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
+RUN curl -sSfL -O https://raw.githubusercontent.com/aquaproj/aqua-installer/966f80266c2191b1b85ff936343ebb7b6d5b9ac1/aqua-installer # v4.2.1
+RUN chmod +x aqua-installer
+RUN ./aqua-installer -v v2.66.6
+# RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain stable --profile minimal
+COPY aqua-test.yaml aqua.yaml
+COPY aqua-policy.yaml aqua-policy.yaml

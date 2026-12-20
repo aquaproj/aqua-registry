@@ -3,17 +3,17 @@ name: test-docker
 on: workflow_call
 jobs:
   test-docker:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     permissions:
       contents: read
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      - uses: aquaproj/aqua-installer@11dd79b4e498d471a9385aa9fb7f62bb5f52a73c # v4.0.4
+      - uses: aquaproj/aqua-installer@v4.2.1
         with:
-          aqua_version: v2.57.1
+          aqua_version: v2.66.6
           policy_allow: "true"
         env:
           AQUA_GITHUB_TOKEN: ${{github.token}}
@@ -23,6 +23,6 @@ jobs:
           AQUA_GITHUB_TOKEN: ${{github.token}}
       # # Stop testing cargo package as this step takes a long time
       # - name: test cargo package
-      #   run: cmdx t bensadeh/tailspin
+      #   run: argd t bensadeh/tailspin
       #   env:
       #     AQUA_GITHUB_TOKEN: ${{github.token}}
