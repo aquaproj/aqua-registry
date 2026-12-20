@@ -109699,14 +109699,13 @@ packages:
             type: github_release
             asset: "{{.Asset}}.cosign.bundle"
           opts:
-            - --certificate-identity
-            - https://github.com/ubugeeei-prod/vize/.github/workflows/release.yml@refs/tags/{{.Version}}
+            # Releases are signed from refs/tags/<version>, refs/heads/release/<version>, or refs/heads/main depending on the version.
+            - --certificate-identity-regexp
+            - "^https://github\\.com/ubugeeei-prod/vize/\\.github/workflows/release\\.yml@.+$"
             - --certificate-oidc-issuer
             - https://token.actions.githubusercontent.com
             - --certificate-github-workflow-repository
             - ubugeeei-prod/vize
-            - --certificate-github-workflow-ref
-            - refs/tags/{{.Version}}
   - type: github_release
     repo_owner: umlx5h
     repo_name: gtrash
