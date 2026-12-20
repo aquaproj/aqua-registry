@@ -17,6 +17,9 @@ packages:
             opts:
               - --key
               - https://artifacts.fairwinds.com/cosign.pub
+              # cosign v3 hashes with SHA-512 for P-521 keys, but these signatures were made over a SHA-256 digest
+              - --signature-digest-algorithm
+              - sha256
               - --signature
               - https://github.com/FairwindsOps/gonogo/releases/download/{{.Version}}/checksums.txt.sig
               - --insecure-ignore-tlog
