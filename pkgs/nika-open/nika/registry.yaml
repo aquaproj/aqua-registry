@@ -1,14 +1,16 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/aquaproj/aqua/main/json-schema/registry.json
 packages:
   - type: github_release
-    repo_owner: supernovae-st
+    repo_owner: nika-open
     repo_name: nika
+    aliases:
+      - name: supernovae-st/nika
     description: Workflow language and runner for AI jobs - one .nika.yaml file, statically checked before any token is spent, hash-chained run traces
     version_constraint: "false"
     version_overrides:
       - version_constraint: semver("<= 0.80.0-alpha.4")
         no_asset: true
-      - version_constraint: semver("<= 0.104.0")
+      - version_constraint: semver("<= 0.105.0")
         asset: nika-{{.OS}}-{{.Arch}}-{{trimV .Version}}.{{.Format}}
         format: tar.gz
         replacements:
@@ -21,7 +23,7 @@ packages:
         supported_envs:
           - linux
           - darwin
-      - version_constraint: semver("<= 0.105.0")
+      - version_constraint: semver("<= 0.124.4")
         asset: nika-{{.OS}}-{{.Arch}}-{{trimV .Version}}.{{.Format}}
         format: tar.gz
         replacements:
@@ -31,8 +33,11 @@ packages:
           type: github_release
           asset: SHA256SUMS
           algorithm: sha256
-        github_artifact_attestations:
-          signer_workflow: supernovae-st/nika/.github/workflows/release.yml
+        slsa_provenance:
+          type: github_release
+          asset: multiple.intoto.jsonl
+          source_uri: github.com/supernovae-st/nika
+          source_tag: "-"
         supported_envs:
           - linux
           - darwin
@@ -47,7 +52,7 @@ packages:
           asset: SHA256SUMS
           algorithm: sha256
         github_artifact_attestations:
-          signer_workflow: supernovae-st/nika/.github/workflows/release.yml
+          signer_workflow: nika-open/nika/.github/workflows/release.yml
         slsa_provenance:
           type: github_release
           asset: multiple.intoto.jsonl
