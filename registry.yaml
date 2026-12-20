@@ -48850,35 +48850,36 @@ packages:
         github_artifact_attestations:
           predicate_type: https://spdx.dev/Document/v2.3
           signer_workflow: gleam-lang/gleam/.github/workflows/release.yaml
-  - type: http
-    name: glossia.ai/cli
+  - type: github_release
+    repo_owner: glossia
+    repo_name: glossia
     aliases:
       - name: glossia/cli
-    link: https://glossia.ai/en/docs/reference/cli/
+      - name: glossia.ai/cli
     description: Localize like you ship software
+    version_prefix: cli-v
+    version_constraint: "false"
     files:
       - name: glossia
-    version_constraint: "false"
     version_overrides:
-      - version_constraint: Version startsWith "cli-v" or Version startsWith "v"
-        error_message: Remove the prefix "cli-v" from the version
-      - version_constraint: Version startsWith "v"
-        error_message: Remove the prefix "v" from the version
-      - version_constraint: semver("<= 0.14.0")
-        error_message: The version is too old. Please upgrade to 0.16.0 or later.
+      # The CLI moved from releases.glossia.ai to GitHub Releases of glossia/glossia, and its versions restarted from cli-v0.1.0.
+      # version_prefix is cleared so that versions without the prefix cli-v reach this override.
+      - version_constraint: not (Version startsWith "cli-v")
+        version_prefix: ""
+        error_message: The glossia CLI is now distributed on GitHub Releases of glossia/glossia. Specify cli-v0.1.0 or later with the prefix "cli-v"
       - version_constraint: "true"
+        asset: glossia-{{.OS}}-{{.Arch}}.{{.Format}}
+        format: tar.gz
         windows_arm_emulation: true
-        url: https://releases.glossia.ai/cli/{{.Version}}/glossia-{{.OS}}-{{.Arch}}.{{.Format}}
         replacements:
           amd64: x64
-        format: tar.gz
+        checksum:
+          type: github_release
+          asset: SHA256SUMS
+          algorithm: sha256
         overrides:
           - goos: windows
             format: zip
-        checksum:
-          type: http
-          url: https://releases.glossia.ai/cli/{{.Version}}/SHA256SUMS
-          algorithm: sha256
   - type: github_release
     repo_owner: glsec
     repo_name: glsec
@@ -73108,21 +73109,6 @@ packages:
               file_format: regexp
               pattern:
                 checksum: (\b[A-Fa-f0-9]{64}\b)
-  - name: micelio.dev/hif
-    type: http
-    description: hif - the Micelio command-line client. A forge-first version-control system for the agent era
-    link: https://micelio.dev
-    url: https://releases.micelio.dev/hif/{{.Version}}/hif-{{.OS}}-{{.Arch}}.{{.Format}}
-    replacements:
-      amd64: x64
-    format: tar.gz
-    supported_envs:
-      - darwin
-      - linux
-    checksum:
-      type: http
-      url: https://releases.micelio.dev/hif/{{.Version}}/SHA256SUMS
-      algorithm: sha256
   - type: github_release
     repo_owner: michidk
     repo_name: vscli
@@ -96123,28 +96109,6 @@ packages:
         overrides:
           - goos: windows
             format: zip
-  - name: snaplet/cli
-    type: http
-    description: Seed your PostgreSQL database with production-like data so you can code, debug, and test with ease
-    link: https://www.snaplet.dev/
-    # See https://app.snaplet.dev/get-cli/ for URL structure
-    url: https://snaplet-public.s3-accelerate.amazonaws.com/cli/beta/snaplet-{{.OS}}-{{.Arch}}-{{.Version}}
-    overrides:
-      - goos: darwin
-        goarch: arm64
-        replacements:
-          arm64: x64
-    supported_envs:
-      - linux
-      - darwin
-      - windows/amd64
-    replacements:
-      windows: win
-      darwin: macos
-      amd64: x64
-    files:
-      - name: snaplet
-    format: raw
   - type: github_release
     repo_owner: snyk
     repo_name: cli
