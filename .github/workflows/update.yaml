@@ -18,23 +18,23 @@ env:
 
 jobs:
   update-pkgs:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 30
     permissions:
       packages: write
     steps:
-      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      - uses: aquaproj/aqua-installer@96a9bc20066c5bf5e275b41019cfc165b25f4e2e # v4.0.5
+      - uses: aquaproj/aqua-installer@v4.2.1
         with:
-          aqua_version: v2.60.1
+          aqua_version: v2.66.6
           policy_allow: "true"
           aqua_opts: -l -a
         env:
           AQUA_GITHUB_TOKEN: ${{github.token}}
       - name: Generate token
-        uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1 # v3.2.0
+        uses: actions/create-github-app-token@v3.4.0
         id: token
         with:
           client-id: ${{vars.APP_CLIENT_ID}}

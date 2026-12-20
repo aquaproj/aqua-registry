@@ -8,25 +8,21 @@ jobs:
   path-filter:
     # Get changed files to filter jobs
     outputs:
-      renovate-config-validator: ${{steps.changes.outputs.renovate-config-validator}}
       check-files: ${{steps.changes.outputs.check-files}}
       json-schema: ${{steps.changes.outputs.json-schema}}
       test-docker: ${{steps.changes.outputs.test-docker}}
       pkgs-files_files: ${{steps.changes.outputs.pkgs-files_files}}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     permissions:
       contents: read
       pull-requests: read
     timeout-minutes: 15
     steps:
-      - uses: dorny/paths-filter@fbd0ab8f3e69293af611ebaee6363fc25e6d187d # v4.0.1
+      - uses: dorny/paths-filter@v4.0.3
         id: changes
         with:
           list-files: shell
           filters: |
-            renovate-config-validator:
-              - renovate.json5
-              - .github/workflows/wc-renovate-config-validator.yaml
             check-files:
               - pkgs/**/pkg.yaml
               - pkgs/**/registry.yaml
@@ -42,12 +38,14 @@ jobs:
               - scripts/**
               - .github/workflows/wc-test-docker.yaml
 
-  renovate-config-validator:
-    uses: ./.github/workflows/wc-renovate-config-validator.yaml
-    needs: path-filter
-    if: ${{needs.path-filter.outputs.renovate-config-validator == 'true'}}
+  test-workflow:
+    # renovate-config-validator, ghalint, and typos
+    uses: suzuki-shunsuke/test-workflow/.github/workflows/test.yaml@0b89b9b4314282810bc944364380568708208eaa # v0.0.2
+    with:
+      aqua_version: v2.66.6
     permissions:
       contents: read
+      pull-requests: read
 
   check-files:
     uses: ./.github/workflows/wc-check-files.yaml
@@ -70,7 +68,12 @@ jobs:
     permissions:
       contents: read
     with:
-      files: ${{needs.path-filter.outputs.pkgs-files_files}}
+      # registry.yaml whether or not it changed, because the rules about the aliases are
+      # about the whole registry: an alias is wrong when another package answers to the
+      # same name, and a package's own file says nothing about the rest of them. It is
+      # regenerated from the changed files by autofix, so it is the registry this pull
+      # request would leave behind.
+      files: ${{needs.path-filter.outputs.pkgs-files_files}} registry.yaml
 
   test-docker:
     uses: ./.github/workflows/wc-test-docker.yaml

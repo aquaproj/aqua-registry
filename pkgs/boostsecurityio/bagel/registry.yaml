@@ -21,10 +21,14 @@ packages:
           algorithm: sha256
           cosign:
             opts:
-              - --certificate-identity-regexp
-              - "^https://github\\.com/boostsecurityio/bagel/\\.github/workflows/.+\\.ya?ml@refs/tags/\\Q{{.Version}}\\E$"
+              - --certificate-identity
+              - https://github.com/boostsecurityio/bagel/.github/workflows/release.yml@refs/tags/{{.Version}}
               - --certificate-oidc-issuer
               - https://token.actions.githubusercontent.com
+              - --certificate-github-workflow-repository
+              - boostsecurityio/bagel
+              - --certificate-github-workflow-ref
+              - refs/tags/{{.Version}}
             bundle:
               type: github_release
               asset: bagel_{{trimV .Version}}_checksums.txt.sigstore.json
@@ -43,10 +47,14 @@ packages:
           algorithm: sha256
           cosign:
             opts:
-              - --certificate-identity-regexp
-              - "^https://github\\.com/boostsecurityio/bagel/\\.github/workflows/.+\\.ya?ml@refs/tags/\\Q{{.Version}}\\E$"
+              - --certificate-identity
+              - https://github.com/boostsecurityio/bagel/.github/workflows/release.yml@refs/tags/{{.Version}}
               - --certificate-oidc-issuer
               - https://token.actions.githubusercontent.com
+              - --certificate-github-workflow-repository
+              - boostsecurityio/bagel
+              - --certificate-github-workflow-ref
+              - refs/tags/{{.Version}}
             bundle:
               type: github_release
               asset: bagel_{{trimV .Version}}_checksums.txt.sigstore.json
