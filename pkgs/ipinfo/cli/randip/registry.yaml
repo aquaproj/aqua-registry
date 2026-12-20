@@ -5,19 +5,30 @@ packages:
     repo_owner: ipinfo
     repo_name: cli
     description: Official Command Line Interface for the IPinfo API (IP geolocation and other types of IP data)
-    version_filter: Version startsWith "randip-"
-    supported_envs:
-      - darwin
-      - linux
-      - amd64
-    asset: randip_{{trimPrefix "randip-" .Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
+    version_prefix: randip-
+    asset: randip_{{.SemVer}}_{{.OS}}_{{.Arch}}.{{.Format}}
     format: tar.gz
-    overrides:
-      - goos: windows
-        format: zip
-        files:
-          - name: randip
-            src: randip_{{trimPrefix "randip-" .Version}}_{{.OS}}_{{.Arch}}.exe
     files:
       - name: randip
-        src: randip_{{trimPrefix "randip-" .Version}}_{{.OS}}_{{.Arch}}
+        src: randip_{{.SemVer}}_{{.OS}}_{{.Arch}}
+    version_constraint: "false"
+    version_overrides:
+      - version_constraint: semver("<= 1.1.0")
+        files:
+          - name: randip
+            # .exe is appended in the template on purpose. argd fix removes a trailing .exe from files[].src,
+            # but aqua doesn't complete it because src contains dots (the version without the tag prefix).
+            src: randip_{{.SemVer}}_{{.OS}}_{{.Arch}}{{if eq .GOOS "windows"}}.exe{{end}}
+        overrides:
+          - goos: windows
+            format: zip
+        supported_envs:
+          - darwin
+          - linux
+          - amd64
+      - version_constraint: "true"
+        overrides:
+          - goos: windows
+            format: zip
+            files:
+              - name: randip
