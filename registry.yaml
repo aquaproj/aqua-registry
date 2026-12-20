@@ -28602,6 +28602,16 @@ packages:
           - linux
           - darwin/arm64
           - windows
+      - version_constraint: semver("<= 13.9.0")
+        asset: cdxgen-{{.OS}}-{{.Arch}}
+        format: raw
+        overrides:
+          - goos: linux
+            asset: cdxgen-{{.OS}}-{{.Arch}}-musl
+        checksum:
+          type: github_release
+          asset: "{{.Asset}}.sha256"
+          algorithm: sha256
       - version_constraint: "true"
         asset: cdxgen-{{.OS}}-{{.Arch}}
         format: raw
@@ -28612,6 +28622,10 @@ packages:
           type: github_release
           asset: "{{.Asset}}.sha256"
           algorithm: sha256
+        supported_envs:
+          - linux
+          - darwin/arm64
+          - windows
   - type: github_release
     repo_owner: cea-hpc
     repo_name: sshproxy
