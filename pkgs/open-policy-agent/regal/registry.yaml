@@ -9,7 +9,7 @@ packages:
     description: Regal is a linter for Rego, with the goal of making your Rego magnificent
     version_constraint: "false"
     version_overrides:
-      - version_constraint: "true"
+      - version_constraint: semver("<= 0.43.0")
         asset: regal_{{.OS}}_{{.Arch}}
         format: raw
         windows_arm_emulation: true
@@ -22,3 +22,19 @@ packages:
           type: github_release
           asset: checksums.txt
           algorithm: sha256
+      - version_constraint: "true"
+        asset: regal_{{.OS}}_{{.Arch}}
+        format: raw
+        replacements:
+          amd64: x86_64
+          darwin: Darwin
+          linux: Linux
+          windows: Windows
+        checksum:
+          type: github_release
+          asset: checksums.txt
+          algorithm: sha256
+        supported_envs:
+          - linux
+          - darwin/arm64
+          - windows
