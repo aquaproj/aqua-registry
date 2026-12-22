@@ -96926,6 +96926,41 @@ packages:
           - goos: windows
             format: zip
   - type: github_release
+    repo_owner: snowops-oss
+    repo_name: snowopslabs
+    description: Learn platform engineering by breaking and fixing real Kubernetes clusters
+    version_constraint: "false"
+    version_overrides:
+      - version_constraint: semver("<= 1.13.0")
+        asset: labctl_{{trimV .Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
+        format: tar.gz
+        checksum:
+          type: github_release
+          asset: checksums.txt
+          algorithm: sha256
+        supported_envs:
+          - linux
+          - darwin
+      - version_constraint: "true"
+        asset: labctl_{{trimV .Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
+        format: tar.gz
+        checksum:
+          type: github_release
+          asset: checksums.txt
+          algorithm: sha256
+          cosign:
+            opts:
+              - --certificate-identity-regexp
+              - "^https://github\\.com/snowops-oss/snowopslabs/\\.github/workflows/.+\\.ya?ml@refs/tags/\\Q{{.Version}}\\E$"
+              - --certificate-oidc-issuer
+              - https://token.actions.githubusercontent.com
+            bundle:
+              type: github_release
+              asset: checksums.txt.sigstore.json
+        supported_envs:
+          - linux
+          - darwin
+  - type: github_release
     repo_owner: snyk
     repo_name: cli
     description: Snyk CLI scans and monitors your projects for security vulnerabilities
