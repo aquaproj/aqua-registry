@@ -12,6 +12,6 @@ RUN \
 RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain stable --profile minimal
 RUN curl -sSfL -O https://raw.githubusercontent.com/aquaproj/aqua-installer/966f80266c2191b1b85ff936343ebb7b6d5b9ac1/aqua-installer # v4.2.1
 RUN chmod +x aqua-installer
-RUN ./aqua-installer -v v2.66.6
+RUN ./aqua-installer -v v2.66.7
 COPY aqua-test.yaml aqua.yaml
 COPY aqua-policy.yaml aqua-policy.yaml
