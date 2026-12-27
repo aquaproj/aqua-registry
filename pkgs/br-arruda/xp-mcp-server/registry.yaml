@@ -8,20 +8,6 @@ packages:
       - name: xp
     version_constraint: "false"
     version_overrides:
-      - version_constraint: Version == "v0.21.0"
-        asset: xp-mcp-server_{{trimV .Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
-        format: tar.gz
-        windows_arm_emulation: true
-        checksum:
-          type: github_release
-          asset: xp-mcp-server_{{trimV .Version}}_checksums.txt
-          algorithm: sha256
-        slsa_provenance:
-          type: github_release
-          asset: xp-mcp-server_{{trimV .Version}}.intoto.jsonl
-        overrides:
-          - goos: windows
-            format: zip
       - version_constraint: semver("<= 0.11.0")
         asset: xp-mcp-server_{{trimV .Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
         format: tar.gz
@@ -32,7 +18,7 @@ packages:
         supported_envs:
           - linux
           - darwin
-      - version_constraint: semver("<= 0.20.0")
+      - version_constraint: semver("<= 0.16.1")
         asset: xp-mcp-server_{{trimV .Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
         format: tar.gz
         windows_arm_emulation: true
@@ -43,6 +29,19 @@ packages:
         overrides:
           - goos: windows
             format: zip
+      - version_constraint: semver("<= 0.21.0")
+        asset: xp-mcp-server_{{trimV .Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
+        format: tar.gz
+        windows_arm_emulation: true
+        checksum:
+          type: github_release
+          asset: xp-mcp-server_{{trimV .Version}}_checksums.txt
+          algorithm: sha256
+        github_artifact_attestations:
+          signer_workflow: br-arruda/xp-mcp-server/.github/workflows/ci.yml
+        overrides:
+          - goos: windows
+            format: zip
       - version_constraint: "true"
         asset: xp-mcp-server_{{trimV .Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
         format: tar.gz
@@ -50,9 +49,8 @@ packages:
           type: github_release
           asset: xp-mcp-server_{{trimV .Version}}_checksums.txt
           algorithm: sha256
-        slsa_provenance:
-          type: github_release
-          asset: xp-mcp-server_{{trimV .Version}}.intoto.jsonl
+        github_artifact_attestations:
+          signer_workflow: br-arruda/xp-mcp-server/.github/workflows/ci.yml
         overrides:
           - goos: windows
             format: zip
