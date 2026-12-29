@@ -3,7 +3,10 @@ packages:
   - type: github_release
     repo_owner: EmbedHarbor
     repo_name: ehbom
-    description: Offline SBOM validator and repair CLI for CycloneDX and SPDX. Review changes, revalidate results and restore original files
+    description: Validate and repair CycloneDX and SPDX SBOMs offline
+    files:
+      - name: ehbom
+        src: ehbom/ehbom
     version_constraint: "false"
     version_overrides:
       - version_constraint: Version == "v0.1.0-dev.1"
@@ -25,8 +28,8 @@ packages:
           algorithm: sha256
           cosign:
             opts:
-              - --certificate-identity-regexp
-              - "^https://github\\.com/EmbedHarbor/ehbom/\\.github/workflows/.+\\.ya?ml@refs/tags/\\Q{{.Version}}\\E$"
+              - --certificate-identity
+              - https://github.com/EmbedHarbor/ehbom/.github/workflows/packages.yml@refs/heads/main
               - --certificate-oidc-issuer
               - https://token.actions.githubusercontent.com
             bundle:
