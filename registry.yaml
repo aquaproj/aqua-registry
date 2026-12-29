@@ -8783,6 +8783,42 @@ packages:
           asset: spotify-tui-{{.OS}}.sha256
           algorithm: sha256
   - type: github_release
+    repo_owner: RubyMetric
+    repo_name: chsrc
+    description: chsrc 全平台通用换源工具与框架. Change Source everywhere for every software
+    version_constraint: "false"
+    version_overrides:
+      - version_constraint: Version == "pre"
+        asset: chsrc-{{.Arch}}-{{.OS}}
+        format: raw
+        replacements:
+          amd64: x64
+          arm64: aarch64
+          darwin: macos
+        overrides:
+          - goos: windows
+            replacements:
+              arm64: arm64
+      - version_constraint: semver("<= 0.2.5")
+        asset: chsrc-{{.Arch}}-{{.OS}}
+        format: raw
+        windows_arm_emulation: true
+        replacements:
+          amd64: x64
+          arm64: aarch64
+          darwin: macos
+      - version_constraint: "true"
+        asset: chsrc-{{.Arch}}-{{.OS}}
+        format: raw
+        replacements:
+          amd64: x64
+          arm64: aarch64
+          darwin: macos
+        overrides:
+          - goos: windows
+            replacements:
+              arm64: arm64
+  - type: github_release
     repo_owner: RyuyaIshibashi
     repo_name: aws-s3-siggy
     files:
