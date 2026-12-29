@@ -3262,6 +3262,41 @@ packages:
           - darwin/arm64
           - windows
   - type: github_release
+    repo_owner: EmbedHarbor
+    repo_name: ehbom
+    description: Offline SBOM validator and repair CLI for CycloneDX and SPDX. Review changes, revalidate results and restore original files
+    version_constraint: "false"
+    version_overrides:
+      - version_constraint: Version == "v0.1.0-dev.1"
+        asset: ehbom-{{trimV .Version}}-{{.OS}}-{{.Arch}}.{{.Format}}
+        format: tar.gz
+        checksum:
+          type: github_release
+          asset: SHA256SUMS
+          algorithm: sha256
+        supported_envs:
+          - linux
+          - darwin
+      - version_constraint: "true"
+        asset: ehbom-{{trimV .Version}}-{{.OS}}-{{.Arch}}.{{.Format}}
+        format: tar.gz
+        checksum:
+          type: github_release
+          asset: SHA256SUMS
+          algorithm: sha256
+          cosign:
+            opts:
+              - --certificate-identity-regexp
+              - "^https://github\\.com/EmbedHarbor/ehbom/\\.github/workflows/.+\\.ya?ml@refs/tags/\\Q{{.Version}}\\E$"
+              - --certificate-oidc-issuer
+              - https://token.actions.githubusercontent.com
+            bundle:
+              type: github_release
+              asset: SHA256SUMS.sigstore.json
+        overrides:
+          - goos: windows
+            format: zip
+  - type: github_release
     repo_owner: EnvCLI
     repo_name: EnvCLI
     description: "Don't install Node, Go, ... locally - use containers you define within your project. If you have a new machine / other contributors you just have to install docker and envcli to get started"
