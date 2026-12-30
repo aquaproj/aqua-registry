@@ -70054,74 +70054,16 @@ packages:
     description: Lean 4 programming language and theorem prover
     version_constraint: "false"
     version_overrides:
-      - version_constraint: Version == "v4.9.1"
-        asset: lean-4.9.0-{{.OS}}.{{.Format}}
-        format: tar.zst
-        replacements:
-          arm64: aarch64
-        overrides:
-          - goos: linux
-            goarch: arm64
-            asset: lean-4.9.0-{{.OS}}_{{.Arch}}.{{.Format}}
-          - goos: darwin
-            goarch: arm64
-            asset: lean-4.9.0-{{.OS}}_{{.Arch}}.{{.Format}}
-      - version_constraint: Version == "v4.20.1-rc1"
-        asset: lean-4.20.0-rc1-{{.OS}}.{{.Format}}
-        format: tar.zst
-        replacements:
-          arm64: aarch64
-        overrides:
-          - goos: linux
-            goarch: arm64
-            asset: lean-4.20.0-rc1-{{.OS}}_{{.Arch}}.{{.Format}}
-          - goos: darwin
-            goarch: arm64
-            asset: lean-4.20.0-rc1-{{.OS}}_{{.Arch}}.{{.Format}}
-      - version_constraint: Version == "v4.20.1"
-        asset: lean-4.20.0-{{.OS}}.{{.Format}}
-        format: tar.zst
-        replacements:
-          arm64: aarch64
-        overrides:
-          - goos: linux
-            goarch: arm64
-            asset: lean-4.20.0-{{.OS}}_{{.Arch}}.{{.Format}}
-          - goos: darwin
-            goarch: arm64
-            asset: lean-4.20.0-{{.OS}}_{{.Arch}}.{{.Format}}
-      - version_constraint: semver("<= 4.0.0-m2")
-        asset: lean-{{trimV .Version}}-{{.OS}}.{{.Format}}
-        format: zip
-        overrides:
-          - goos: linux
-            format: tar.gz
-        supported_envs:
-          - darwin
-          - windows
-          - amd64
-      - version_constraint: semver("<= 4.0.0-m4")
-        asset: lean-4.0.0-{{.OS}}.{{.Format}}
-        format: tar.zst
-        supported_envs:
-          - darwin
-          - windows
-          - amd64
-      - version_constraint: semver("<= 4.0.0-rc2")
-        asset: lean-4.0.0-{{.OS}}.{{.Format}}
-        format: tar.zst
-        replacements:
-          arm64: aarch64
-        overrides:
-          - goos: linux
-            goarch: arm64
-            asset: lean-4.0.0-{{.OS}}_{{.Arch}}.{{.Format}}
-          - goos: darwin
-            goarch: arm64
-            asset: lean-4.0.0-{{.OS}}_{{.Arch}}.{{.Format}}
+      - version_constraint: semver("<= 4.37.0")
+        error_message: Please use v4.37.1 or later
       - version_constraint: "true"
         asset: lean-{{trimV .Version}}-{{.OS}}.{{.Format}}
         format: tar.zst
+        files:
+          - name: lean
+            src: "{{.AssetWithoutExt}}/bin/lean"
+          - name: lake
+            src: "{{.AssetWithoutExt}}/bin/lake"
         replacements:
           arm64: aarch64
         overrides:
