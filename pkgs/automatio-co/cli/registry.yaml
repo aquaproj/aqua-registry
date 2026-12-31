@@ -1,0 +1,20 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/aquaproj/aqua/main/json-schema/registry.json
+packages:
+  - type: github_release
+    repo_owner: automatio-co
+    repo_name: cli
+    description: "Command line tool for Automatio: give tasks to an AI agent, search the web, read pages, take screenshots"
+    files:
+      - name: automatio
+    version_constraint: "false"
+    version_overrides:
+      - version_constraint: "true"
+        asset: automatio_{{.OS}}_{{.Arch}}.{{.Format}}
+        format: tar.gz
+        checksum:
+          type: github_release
+          asset: checksums.txt
+          algorithm: sha256
+        overrides:
+          - goos: windows
+            format: zip
