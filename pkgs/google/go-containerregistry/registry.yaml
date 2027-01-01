@@ -68,7 +68,23 @@ packages:
           type: github_release
           asset: checksums.txt
           algorithm: sha256
+      - version_constraint: semver("< 0.12.0")
+        asset: go-containerregistry_{{.OS}}_{{.Arch}}.{{.Format}}
+        format: tar.gz
+        replacements:
+          amd64: x86_64
+          darwin: Darwin
+          linux: Linux
+          windows: Windows
+        checksum:
+          type: github_release
+          asset: checksums.txt
+          algorithm: sha256
       - version_constraint: semver("<= 0.12.1")
+        files:
+          - name: crane
+          - name: gcrane
+          - name: krane
         asset: go-containerregistry_{{.OS}}_{{.Arch}}.{{.Format}}
         format: tar.gz
         replacements:
@@ -81,6 +97,10 @@ packages:
           asset: checksums.txt
           algorithm: sha256
       - version_constraint: semver("<= 0.19.1")
+        files:
+          - name: crane
+          - name: gcrane
+          - name: krane
         asset: go-containerregistry_{{.OS}}_{{.Arch}}.{{.Format}}
         format: tar.gz
         replacements:
@@ -96,6 +116,10 @@ packages:
           type: github_release
           asset: multiple.intoto.jsonl
       - version_constraint: "true"
+        files:
+          - name: crane
+          - name: gcrane
+          - name: krane
         asset: go-containerregistry_{{.OS}}_{{.Arch}}.{{.Format}}
         format: tar.gz
         replacements:
