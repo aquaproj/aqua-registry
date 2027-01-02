@@ -117279,16 +117279,12 @@ packages:
   - type: github_release
     repo_owner: zozo123
     repo_name: boat-factory
-    description: "Boat factory is your low-maintenance, affordable BFF: AI coding agents write patches in boat.dev sandboxes, separate sandboxes check them, you approve"
+    description: Run AI coding agents in boat.dev sandboxes and check their patches in separate sandboxes
     files:
       - name: boatfactory
-        src: "boatfactory-{{.OS}}-{{.Arch}}"
     version_constraint: "false"
     version_overrides:
       - version_constraint: Version == "v0.1.0"
-        files:
-          - name: boatfactory
-            src: "blood-{{.OS}}-{{.Arch}}"
         asset: blood-{{.OS}}-{{.Arch}}
         format: raw
         checksum:
@@ -117308,6 +117304,13 @@ packages:
         supported_envs:
           - linux
           - darwin/arm64
+      - version_constraint: semver("<= 12.5.0")
+        asset: boatfactory-{{.OS}}-{{.Arch}}
+        format: raw
+        checksum:
+          type: github_release
+          asset: checksums.txt
+          algorithm: sha256
       - version_constraint: "true"
         asset: boatfactory-{{.OS}}-{{.Arch}}
         format: raw
@@ -117315,6 +117318,8 @@ packages:
           type: github_release
           asset: checksums.txt
           algorithm: sha256
+        github_artifact_attestations:
+          signer_workflow: zozo123/boat-factory/.github/workflows/release.yml
   - type: github_release
     repo_owner: zquestz
     repo_name: s
