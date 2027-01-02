@@ -21250,6 +21250,19 @@ packages:
         rosetta2: true
   - type: github_release
     repo_owner: awslabs
+    repo_name: diagram-as-code
+    description: Diagram-as-code for AWS architecture
+    version_constraint: "false"
+    version_overrides:
+      - version_constraint: "true"
+        asset: awsdac-{{.Version}}_{{.OS}}-{{.Arch}}.{{.Format}}
+        format: zip
+        windows_arm_emulation: true
+        files:
+          - name: awsdac
+            src: dist/awsdac-{{.Version}}_{{.OS}}-{{.Arch}}/awsdac
+  - type: github_release
+    repo_owner: awslabs
     repo_name: dynein
     description: DynamoDB CLI written in Rust
     files:
@@ -65021,6 +65034,47 @@ packages:
           - linux
   - type: github_release
     repo_owner: kiki-ki
+    repo_name: go-qo
+    description: qo is an interactive TUI tool to query JSON and CSV using SQL
+    files:
+      - name: qo
+    version_constraint: "false"
+    version_overrides:
+      - version_constraint: semver("<= 0.1.3")
+        asset: go-qo_{{trimV .Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
+        format: tar.gz
+        files:
+          - name: qo
+            src: go-qo
+        checksum:
+          type: github_release
+          asset: go-qo_{{trimV .Version}}_checksums.txt
+          algorithm: sha256
+        supported_envs:
+          - linux
+          - darwin
+      - version_constraint: semver("<= 0.1.5")
+        asset: go-qo_{{trimV .Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
+        format: tar.gz
+        checksum:
+          type: github_release
+          asset: go-qo_{{trimV .Version}}_checksums.txt
+          algorithm: sha256
+        supported_envs:
+          - linux
+          - darwin
+      - version_constraint: "true"
+        asset: qo_{{trimV .Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
+        format: tar.gz
+        checksum:
+          type: github_release
+          asset: qo_{{trimV .Version}}_checksums.txt
+          algorithm: sha256
+        supported_envs:
+          - linux
+          - darwin
+  - type: github_release
+    repo_owner: kiki-ki
     repo_name: katanuki
     description: A linter that proofreads Japanese text
     version_constraint: "false"
@@ -95011,6 +95065,21 @@ packages:
     version_overrides:
       - version_constraint: semver("<= 0.4.1") || Version == "v2.1.0"
         no_asset: true
+      - version_constraint: semver("<= 3.3.3")
+        asset: gomarklint_{{.OS}}_{{.Arch}}.{{.Format}}
+        format: tar.gz
+        replacements:
+          amd64: x86_64
+          darwin: Darwin
+          linux: Linux
+          windows: Windows
+        checksum:
+          type: github_release
+          asset: gomarklint_{{trimV .Version}}_checksums.txt
+          algorithm: sha256
+        overrides:
+          - goos: windows
+            format: zip
       - version_constraint: "true"
         asset: gomarklint_{{.OS}}_{{.Arch}}.{{.Format}}
         format: tar.gz
@@ -95026,6 +95095,15 @@ packages:
         overrides:
           - goos: windows
             format: zip
+        cosign:
+          bundle:
+            type: github_release
+            asset: provenance.sigstore.json
+          opts:
+            - --certificate-identity
+            - https://github.com/shinagawa-web/gomarklint/.github/workflows/goreleaser.yml@refs/tags/{{.Version}}
+            - --certificate-oidc-issuer
+            - https://token.actions.githubusercontent.com
   - type: github_release
     repo_owner: shini4i
     repo_name: argo-compare
@@ -115819,6 +115897,22 @@ packages:
           type: github_release
           asset: totp-cli_{{trimV .Version}}_checksums.txt
           algorithm: sha256
+  - type: github_release
+    repo_owner: ymmt2005
+    repo_name: goint
+    description: Go implementation of Quint
+    version_constraint: "false"
+    version_overrides:
+      - version_constraint: "true"
+        asset: goint_{{.OS}}_{{.Arch}}.{{.Format}}
+        format: tar.gz
+        checksum:
+          type: github_release
+          asset: checksums.txt
+          algorithm: sha256
+        overrides:
+          - goos: windows
+            format: zip
   - type: github_release
     repo_owner: ymmt2005
     repo_name: pbschema-lens
