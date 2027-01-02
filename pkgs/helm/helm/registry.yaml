@@ -16,13 +16,31 @@ packages:
       type: http
       url: https://get.helm.sh/helm-{{.Version}}-{{.OS}}-{{.Arch}}.tar.gz.sha256sum
       algorithm: sha256
-    version_constraint: semver(">= 3.6.0")
+    version_constraint: "false"
     version_overrides:
-      - version_constraint: semver(">= 3.1.0")
+      - version_constraint: semver("<= 2.10.0")
         rosetta2: true
+        checksum:
+          type: http
+          url: https://get.helm.sh/helm-{{.Version}}-{{.OS}}-{{.Arch}}.tar.gz.sha256
+          algorithm: sha256
+      - version_constraint: semver("<= 2.17.0")
+        files:
+          - name: helm
+            src: "{{.OS}}-{{.Arch}}/helm"
+          - name: tiller
+            src: "{{.OS}}-{{.Arch}}/tiller"
+        rosetta2: true
+        checksum:
+          type: http
+          url: https://get.helm.sh/helm-{{.Version}}-{{.OS}}-{{.Arch}}.tar.gz.sha256
+          algorithm: sha256
       - version_constraint: semver("< 3.1.0")
         rosetta2: true
         checksum:
           type: http
           url: https://get.helm.sh/helm-{{.Version}}-{{.OS}}-{{.Arch}}.tar.gz.sha256
           algorithm: sha256
+      - version_constraint: semver("< 3.6.0")
+        rosetta2: true
+      - version_constraint: "true"
