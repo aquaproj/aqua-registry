@@ -104747,10 +104747,10 @@ packages:
   - type: github_release
     repo_owner: tak848
     repo_name: ccgate
-    description: LLM-powered PermissionRequest hook for Claude Code
+    description: LLM-powered PermissionRequest hook for coding agents (e.g. Claude Code)
     version_constraint: "false"
     version_overrides:
-      - version_constraint: "true"
+      - version_constraint: semver("<= 0.5.2")
         asset: ccgate-{{.OS}}-{{.Arch}}.{{.Format}}
         format: tar.gz
         checksum:
@@ -104760,6 +104760,28 @@ packages:
         supported_envs:
           - linux
           - darwin
+      - version_constraint: semver("<= 0.11.1")
+        asset: ccgate-{{.OS}}-{{.Arch}}.{{.Format}}
+        format: tar.gz
+        checksum:
+          type: github_release
+          asset: checksums.txt
+          algorithm: sha256
+        overrides:
+          - goos: windows
+            format: zip
+      - version_constraint: "true"
+        asset: ccgate-{{.OS}}-{{.Arch}}.{{.Format}}
+        format: tar.gz
+        checksum:
+          type: github_release
+          asset: checksums.txt
+          algorithm: sha256
+        github_artifact_attestations:
+          signer_workflow: tak848/ccgate/.github/workflows/release.yml
+        overrides:
+          - goos: windows
+            format: zip
   - type: github_release
     repo_owner: takaishi
     repo_name: awscost
