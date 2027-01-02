@@ -16,6 +16,16 @@ packages:
         supported_envs:
           - linux
           - darwin
+      - version_constraint: semver("<= 0.11.1")
+        asset: ccgate-{{.OS}}-{{.Arch}}.{{.Format}}
+        format: tar.gz
+        checksum:
+          type: github_release
+          asset: checksums.txt
+          algorithm: sha256
+        overrides:
+          - goos: windows
+            format: zip
       - version_constraint: "true"
         asset: ccgate-{{.OS}}-{{.Arch}}.{{.Format}}
         format: tar.gz
@@ -23,6 +33,8 @@ packages:
           type: github_release
           asset: checksums.txt
           algorithm: sha256
+        github_artifact_attestations:
+          signer_workflow: tak848/ccgate/.github/workflows/release.yml
         overrides:
           - goos: windows
             format: zip
