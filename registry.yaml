@@ -71696,6 +71696,16 @@ packages:
     description: Terraform and OpenTofu plan review CLI for pull requests
     version_constraint: "false"
     version_overrides:
+      - version_constraint: Version == "v0.1.0"
+        asset: lutine_{{trimV .Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
+        format: tar.gz
+        checksum:
+          type: github_release
+          asset: checksums.txt
+          algorithm: sha256
+        overrides:
+          - goos: windows
+            format: zip
       - version_constraint: "true"
         asset: lutine_{{trimV .Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
         format: tar.gz
@@ -71703,6 +71713,8 @@ packages:
           type: github_release
           asset: checksums.txt
           algorithm: sha256
+        github_artifact_attestations:
+          signer_workflow: lutine-dev/lutine/.github/workflows/release.yml
         overrides:
           - goos: windows
             format: zip
