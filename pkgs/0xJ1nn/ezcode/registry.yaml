@@ -1,0 +1,28 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/aquaproj/aqua/main/json-schema/registry.json
+packages:
+  - type: github_release
+    repo_owner: 0xJ1nn
+    repo_name: ezcode
+    description: Fast, lightweight AI coding CLI with a full terminal app
+    version_constraint: "false"
+    version_overrides:
+      - version_constraint: "true"
+        asset: ez-{{.OS}}-{{.Arch}}.tar.gz
+        format: tar.gz
+        windows_arm_emulation: true
+        replacements:
+          amd64: x86_64
+          arm64: aarch64
+          darwin: macos
+        files:
+          - name: ez
+          - name: ezcode
+            src: ez
+        checksum:
+          type: github_release
+          asset: SHA256SUMS
+          algorithm: sha256
+        supported_envs:
+          - darwin
+          - linux
+          - windows/amd64
